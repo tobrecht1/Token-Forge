@@ -118,6 +118,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 #sug .s1{color:var(--acc)}
 .lbl .rs{background:none;border:0;border-bottom:1px solid var(--acc);color:var(--ink);font:500 13px Inter,sans-serif;padding:0;min-height:30px}
 .pslot{position:relative}
+.gcF{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pxT{position:absolute;left:4%;bottom:1%;width:92%;height:auto;display:block;pointer-events:none}
 button{font-family:inherit;cursor:pointer}
 .main{padding:0 24px;min-height:50px;font:600 16px Inter,sans-serif;background:var(--acc);border:0;border-radius:0;color:#0a0a0a}
@@ -176,6 +177,9 @@ button{font-family:inherit;cursor:pointer}
 .lbl button.fold i{display:inline-block;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
 .lbl button.fold[aria-expanded=false] i{transform:rotate(-45deg)}
 #moreEnd{height:1px}
+#dym{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 14px;color:var(--mute);font-size:13px}
+#dym[hidden]{display:none}
+#dym button{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--acc);background:none;color:var(--ink);font:500 14px Inter,sans-serif}
 .moreB{grid-column:1/-1;min-height:44px;border-radius:22px;border:1px solid #3a3836;background:none;color:var(--ink);font:500 14px Inter,sans-serif}
 #cardV{margin:4px 0 30px}
 #cardV .lbl span{white-space:nowrap;flex:1;text-align:right}
@@ -232,7 +236,7 @@ button{font-family:inherit;cursor:pointer}
 #qzR small{display:block;margin-top:8px;color:var(--mute);font-size:13px}
 .qzNote{color:var(--mute);font-size:12px;text-align:center;margin:16px 0 0}
 @media(max-width:380px){#qzA{grid-template-columns:1fr}}
-/* Mythic Mode */
+/* Legendary Mode (intern: mythic) */
 :root{--goldG:linear-gradient(110deg,#6e4c14,#f3d87a 20%,#a8781f 38%,#fff1b3 52%,#8a6420 70%,#f0cf6a 86%,#6e4c14)}
 #goldF{position:fixed;inset:0;z-index:8;pointer-events:none;--gr:0px;--grt:0px;--st:env(safe-area-inset-top,0px);--ch:calc(30px + var(--st)*.6)}
 @media(max-width:700px){#goldF{--gr:44px;--grt:14px}}
@@ -240,6 +244,11 @@ button{font-family:inherit;cursor:pointer}
 @keyframes sheen{to{background-position:300% 0}}
 .gfH{inset:var(--st) 0 0 0;border-radius:var(--grt) var(--grt) var(--gr) var(--gr);box-shadow:inset 0 0 14px 1px rgba(255,226,140,.5),inset 0 0 50px 6px rgba(233,187,76,.2),inset 0 0 150px 24px rgba(233,187,76,.08);animation:breathe 6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.5}}
+#gfHit{pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;display:flex;align-items:flex-end;justify-content:center}
+#gfHit span{transform:translateY(100%);padding:6px 12px;border-radius:14px;background:rgba(20,18,14,.92);border:1px solid #6e5320;color:#f3d87a;font:500 12px Inter,sans-serif;white-space:nowrap;opacity:0;transition:opacity .3s}
+#goldF.ex #gfHit span{opacity:1}
+#goldF .gfS{transition:filter .3s}
+#goldF.ex .gfS{filter:grayscale(1) brightness(.55);transition:filter 3s linear}
 .gfS{inset:0;overflow:visible;filter:drop-shadow(0 0 2px rgba(255,230,160,.55)) drop-shadow(0 0 10px rgba(233,187,76,.4))}
 .gfM{left:var(--x);bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff6d0,rgba(255,214,120,.6) 40%,transparent 70%);opacity:0;animation:mote var(--t) linear var(--d) infinite}
 @keyframes mote{10%{opacity:.9}75%{opacity:.5}to{opacity:0;transform:translate(var(--dx),-105vh)}}
@@ -285,9 +294,13 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 .mRay{position:absolute;left:50%;top:42%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,rgba(255,222,150,.15) 0 3deg,transparent 3deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 50%);mask:radial-gradient(circle,#000 0,transparent 50%);opacity:0;transition:opacity 1.4s;animation:spin 70s linear infinite;pointer-events:none}
 #mFx.climax .mRay{opacity:1}
 @keyframes spin{to{transform:rotate(1turn)}}
-.mStage{position:relative;flex:none}
+.mStage{position:absolute;left:0;top:0}
+#mFx .mFr,#mFx .mCr,#mFx .mRay{display:none}
+.mShade{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to top,rgba(6,5,3,.92),rgba(6,5,3,.55) 45%,transparent);opacity:0;transition:opacity 1.2s .3s;pointer-events:none}
+#mFx.climax .mShade{opacity:1}
+#mFx .mTx{position:relative;z-index:2;margin-top:auto;padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
 .mWin{position:absolute;inset:0;border-radius:3px}
-#mFx.climax .mWin{overflow:hidden;box-shadow:0 0 70px 12px rgba(233,187,76,.32),0 30px 80px -20px #000}
+#mFx.climax .mWin{overflow:hidden}
 .mArt{position:absolute;inset:0;background-size:cover;background-position:center}
 .mArt i{position:absolute;display:block;will-change:transform,opacity}
 #mFx.climax .mArt{animation:kb 10s ease-out forwards}
@@ -307,7 +320,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 #mFx.climax .mWave{animation:wave 1.2s ease-out}
 @keyframes wave{from{opacity:1;transform:scale(.5)}to{opacity:0;transform:scale(26)}}
 .mTx>*{display:block;opacity:0}
-.mTx strong{font:800 clamp(50px,15vw,110px)/.9 var(--head);text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(100deg,#a8781f,#f3d87a 30%,#fff6d0 48%,#f3d87a 62%,#a8781f);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(233,187,76,.55))}
+.mTx strong{font:800 clamp(40px,12.5vw,104px)/.92 var(--head);text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(100deg,#a8781f,#f3d87a 30%,#fff6d0 48%,#f3d87a 62%,#a8781f);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(233,187,76,.55))}
 .mTx span{font:italic 22px "EB Garamond",Georgia,serif;margin-top:10px}
 .mTx small{font:500 12px Inter,sans-serif;color:rgba(246,233,198,.5);margin-top:14px}
 #mFx.climax .mTx strong{animation:rise .9s .45s ease-out both,gsh 4s 1.3s linear infinite}
@@ -417,7 +430,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  #print{display:block}
  #print .pg{display:flex;gap:4mm;justify-content:center;align-items:center;width:148mm;height:100mm;break-after:page;page-break-after:always;overflow:hidden}
  #print .pg:last-child{break-after:auto;page-break-after:auto}
- #print .pc{position:relative;width:63mm;height:88mm;flex:none}#print .pc img{width:63mm;height:88mm;display:block}
+ #print .pc{position:relative;width:63mm;height:88mm;flex:none}#print .gcF{position:absolute;inset:0;width:63mm;height:88mm}#print .pc img{width:63mm;height:88mm;display:block}
 }
 @media(prefers-reduced-motion:reduce){.tok img,#mic.anim,.pslot{transition:none}#mic.on::after{animation:none;opacity:.8}#mic.on,.vw i{animation:none}}
 </style>
@@ -433,6 +446,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  <div id="today"></div>
  <div id="recW" hidden><p class="lbl"><strong>Zuletzt benutzt</strong><span id="recN"></span><button class="rs" type="button" id="recX">Leeren</button></p><div class="grid" id="rec"></div></div>
  <p class="lbl" id="msg"><strong>Beliebt</strong><span></span></p>
+ <div id="dym" hidden></div>
  <div class="grid" id="res"></div>
  <div id="moreW"><p class="lbl"><strong>Mehr Tokens</strong><span id="moreN"></span></p><div class="grid" id="more"></div><div id="moreEnd"></div></div>
 </div>
@@ -450,6 +464,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  <h2>Druckvorschau</h2>
  <p class="sub">Postkarte quer · zwei Karten in 63 × 88 mm · lange drücken für anderes Artwork</p>
  <label class="rv" id="rvL" hidden><input type="checkbox" id="pvRv"> Überraschung aufdecken</label>
+ <label class="rv" id="gpL" hidden><input type="checkbox" id="pvGp" checked> Goldrahmen um die Tokens (Legendary Mode)</label>
  <div class="card"><div class="pslot" id="p0"></div><div class="pslot" id="p1"></div></div>
  <div class="pager" id="pager"></div>
  <div class="ctl" id="ctl"></div>
@@ -555,6 +570,22 @@ function fakeItem(name,v=0,cols,pt){
  if(pt===undefined)pt=["Treasure","Clue","Food"].includes(name)?"":"1/1";
  const u=fake(name,v,cols,pt);return {name,pt,colors:cols,thumb:u,src:u,fake:true,oid:"f:"+name+"|"+pt};
 }
+// Doppelseitige Tokens: jede Seite als eigene „Karte“ (eigenes Bild, eigene Typen)
+function faces(c){
+ if(c&&Array.isArray(c.card_faces)&&!c.image_uris&&c.card_faces.every(f=>f.image_uris))
+  return c.card_faces.map((f,i)=>({...c,...f,image_uris:f.image_uris,colors:f.colors||c.colors,oracle_id:(c.oracle_id||c.id)+"#"+i,card_faces:undefined,_face:i}));
+ return [c];
+}
+// passt diese Seite zur Suche? Nur die eigenen Typen der Seite zählen, nicht die der Rückseite
+function faceMatch(f,types,pt,kind){
+ const tl=(f.type_line||"").toLowerCase(),nm=(f.name||"").toLowerCase(),txt=tl+" "+nm;
+ if(types&&types.length&&!types.every(t=>txt.includes(t)))return false;
+ if(pt&&!(String(f.power)===String(pt[0])&&String(f.toughness)===String(pt[1])))return false;
+ if(kind==="non"&&/creature/.test(tl))return false;
+ if(kind==="creature"&&!/creature/.test(tl))return false;
+ return true;
+}
+const sideItems=(cards,types,pt,kind)=>{const out=[];cards.forEach(c=>{const fs=faces(c),ok=fs.filter(f=>faceMatch(f,types,pt,kind));(ok.length?ok:(types&&types.length)||pt||kind?[]:[fs[0]]).forEach(f=>{const it=toItem(f);if(it)out.push(it)})});return out};
 function toItem(c){
  const u=c.image_uris||c.card_faces?.[0]?.image_uris||{};if(!u.normal)return null;
  const pt=c.power!=null?c.power+"/"+c.toughness:"";
@@ -591,10 +622,10 @@ async function collection(ids){
 }
 
 // ---------- Sprache verstehen ----------
-const de={goblin:"goblin",kobold:"goblin",zombie:"zombie",elf:"elf",elfe:"elf",soldat:"soldier",schatz:"treasure",schätze:"treasure",hinweis:"clue",nahrung:"food",essen:"food",engel:"angel",drache:"dragon",drachen:"dragon",insekt:"insect",katze:"cat",bestie:"beast",biest:"beast",geist:"spirit",saproling:"saproling",mensch:"human",krieger:"warrior",elementar:"elemental",wolf:"wolf",wölfe:"wolf",ritter:"knight",pflanze:"plant",vogel:"bird",vögel:"bird",fee:"faerie",vampir:"vampire",schlange:"snake",eichhörnchen:"squirrel",frosch:"frog",ratte:"rat",pirat:"pirate",kleriker:"cleric",golem:"golem",thopter:"thopter",blut:"blood",schaf:"sheep",hund:"dog",bär:"bear",affe:"ape",ork:"orc",dinosaurier:"dinosaur",dino:"dinosaur",hydra:"hydra",dämon:"demon",teufel:"devil",illusion:"illusion",konstrukt:"construct",diener:"servo",map:"map",karte:"map"};
+const de={goblin:"goblin",kobold:"kobold",hase:"rabbit",kaninchen:"rabbit",ziege:"goat",ochse:"ox",fuchs:"fox",spinne:"spider",fledermaus:"bat",eber:"boar",riese:"giant",oger:"ogre",troll:"troll",baumvolk:"treefolk",skelett:"skeleton",schleim:"ooze",krake:"kraken",oktopus:"octopus",fisch:"fish",wal:"whale",krabbe:"crab",hai:"shark",seeschlange:"serpent",pferd:"horse",einhorn:"unicorn",greif:"griffin",phönix:"phoenix",nashorn:"rhino",elefant:"elephant",echse:"lizard",nilpferd:"hippo",zauberer:"wizard",magier:"wizard",schurke:"rogue",schamane:"shaman",druide:"druid",schrecken:"horror",dschinn:"djinn",wurm:"wurm",keim:"germ",brut:"spawn",drohne:"drone",roboter:"robot",gnom:"gnome",kraftstein:"powerstone",schrott:"junk",futter:"food",träscher:"treasure",trescher:"treasure",treschur:"treasure",gobblin:"goblin",goblins:"goblin",zombi:"zombie",zombies:"zombie",elfen:"elf",zombie:"zombie",elf:"elf",elfe:"elf",soldat:"soldier",schatz:"treasure",schätze:"treasure",hinweis:"clue",nahrung:"food",essen:"food",engel:"angel",drache:"dragon",drachen:"dragon",insekt:"insect",katze:"cat",bestie:"beast",biest:"beast",geist:"spirit",saproling:"saproling",mensch:"human",krieger:"warrior",elementar:"elemental",wolf:"wolf",wölfe:"wolf",ritter:"knight",pflanze:"plant",vogel:"bird",vögel:"bird",fee:"faerie",vampir:"vampire",schlange:"snake",eichhörnchen:"squirrel",frosch:"frog",ratte:"rat",pirat:"pirate",kleriker:"cleric",golem:"golem",thopter:"thopter",blut:"blood",schaf:"sheep",hund:"dog",bär:"bear",affe:"ape",ork:"orc",dinosaurier:"dinosaur",dino:"dinosaur",hydra:"hydra",dämon:"demon",teufel:"devil",illusion:"illusion",konstrukt:"construct",diener:"servo",map:"map",karte:"map"};
 const colW={rot:"r",rote:"r",roter:"r",roten:"r",grün:"g",grüne:"g",grüner:"g",blau:"u",blaue:"u",blauer:"u",schwarz:"b",schwarze:"b",schwarzer:"b",weiß:"w",weiss:"w",weiße:"w",weißer:"w",farblos:"c",red:"r",green:"g",blue:"u",black:"b",white:"w"};
-const numW={null:0,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,one:1,two:2,three:3,four:4,five:5};
-const stop=new Set(["token","tokens","tokenkarte","marke","marken","spielstein","drucken","druck","druckt","bitte","mir","mich","einen","eine","einer","ein","er","mal","und","mit","noch","ich","brauche","will","möchte","hätte","gern","gerne","a","an","the","print","please","der","die","das","den","von","als","mach","mache","machen","macht","gib","gibt","zeig","zeige","such","suche","bring","hol","hole","erstell","erstelle","erstellen","generier","generiere","print","make","give","bitte","paar","mal","sie","so","jetzt"]);
+const numW={zero:0,six:6,seven:7,eight:8,nine:9,ten:10,null:0,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,one:1,two:2,three:3,four:4,five:5};
+const stop=new Set(["token","tokens","tokenkarte","marke","marken","spielstein","drucken","druck","druckt","bitte","mir","mich","einen","eine","einer","ein","er","mal","und","mit","noch","ich","brauche","will","möchte","hätte","gern","gerne","a","an","the","print","please","der","die","das","den","von","als","spielstein","spielsteine","spielsteinen","spielsteinkreatur","spielsteinkreaturen","kreaturenspielstein","kreaturenspielsteine","kreatur","kreaturen","creature","creatures","me","for","some","make","mach","mache","machen","macht","gib","gibt","zeig","zeige","such","suche","bring","hol","hole","erstell","erstelle","erstellen","generier","generiere","print","make","give","bitte","paar","mal","sie","so","jetzt"]);
 function stem(w){
  if(de[w])return de[w];
  for(const s of ["en","n","e","s"])if(w.endsWith(s)&&de[w.slice(0,-s.length)])return de[w.slice(0,-s.length)];
@@ -796,47 +827,73 @@ const RND=/\b(random|zufällig\w*|zufalls\w*|irgendwelche\w*|irgendein\w*|überr
 const MODW=/\b(alt|alte|alten|alter|altes|ältest\w*|klassisch\w*|original\w*|retro|neu|neue|neuen|neuer|neues|neuest\w*|aktuell\w*|schön\w*|hübsch\w*|coolst\w*|absurd\w*|lustig\w*|verrückt\w*|witzig\w*|albern\w*)\b/gi;
 const CNT=/(?<![\d\/]\s?)\b(\d+|zwei|drei|vier|fünf|sechs|sieben|acht)\b(?!\s*[\/.:,-]?\s*\d)/i;
 const CNTN={zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8};
-function mods(t){t=t.toLowerCase();return {old:/\b(alt|alte|alten|alter|altes|ältest\w*|klassisch\w*|original\w*|retro)\b/.test(t),pretty:/\b(schön\w*|hübsch\w*|coolst\w*)\b/.test(t),funny:/\b(absurd\w*|lustig\w*|verrückt\w*|witzig\w*|albern\w*)\b/.test(t)}}
+function mods(t){t=t.toLowerCase();return {kind:/nicht[\s-]*kreatur|nichtkreatur|non[\s-]*creature|noncreature|keine?n?\s+kreatur/.test(t)?"non":/kreatur|creature/.test(t)?"creature":"",old:/\b(alt|alte|alten|alter|altes|ältest\w*|klassisch\w*|original\w*|retro)\b/.test(t),pretty:/\b(schön\w*|hübsch\w*|coolst\w*)\b/.test(t),funny:/\b(absurd\w*|lustig\w*|verrückt\w*|witzig\w*|albern\w*)\b/.test(t)}}
 const anyMod=m=>m.old||m.pretty||m.funny;
 // Zahlen aus Sprache: zwei Zahlen = Stärke (2 1 → 2/1), davor Anzahl (einen/zwei …).
 // Die Spracherkennung zieht Ziffern oft zusammen: „144 Drache“ = 1× 4/4, „44“ = 4/4, „221“ = 2× 2/1.
-const WN={null:0,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10};
-const ER={nuller:0,einser:1,zweier:2,dreier:3,vierer:4,fünfer:5,sechser:6,siebener:7,achter:8,neuner:9,zehner:10};
+const WN={null:0,eins:1,zwei:2,drei:3,vier:4,fünf:5,funf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const ROOT={null:0,eins:1,einz:1,ein:1,zwei:2,drei:3,vier:4,fünf:5,funf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10};
 const ART=new Set(["ein","eine","einen","einem","einer","a","an"]);
+// „Einser“ klingt in der Erkennung oft wie „einsah“, „einsa“, „einser“, „einzer“ …
+const SUF="(?:er|a|ah|ar|aa|ehr|her|err)";
+const RX1=new RegExp("^("+Object.keys(ROOT).join("|")+")"+SUF+"$"),RX2=new RegExp("^("+Object.keys(ROOT).join("|")+")-?("+Object.keys(ROOT).join("|")+")"+SUF+"$");
 function voiceNums(t){
- // Wort für Wort: Zahlwörter, „Einser/Vierer …“ und Zusammensetzungen wie „Zweivierer“ (= 2/4)
- const cmp=new RegExp("^(null|eins|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)-?("+Object.keys(ER).join("|")+")$");
- let art=false,erOnly=null;
- const w=t.toLowerCase().replace(/(\d)\s*(?:\/|:|zu|durch|slash|schräg)\s*(\d)/g,"$1/$2").split(/\s+/).filter(Boolean).map(x=>{
+ let art=false,erOnly=null,had11=false;
+ const w=t.toLowerCase().replace(/(\d)\s*(?:\/|:|zu|durch|slash|schräg|by)\s*(\d)/g,"$1/$2").split(/\s+/).filter(Boolean).map(x=>{
   const y=x.replace(/[.,!?;]+$/,"");
+  if(y==="elf"||y==="elfe"||y==="elfen"||y==="elves")return "elf";
+  if(y==="11"){had11=true;return y}
   if(ART.has(y)){art=true;return ""}
-  let m=y.match(cmp);if(m)return `${m[1]==="ein"?1:WN[m[1]]}/${ER[m[2]]}`;
-  if(ER[y]!=null){erOnly=erOnly===null?ER[y]:-1;return String(ER[y])}
+  let m=y.match(RX2);if(m)return `${ROOT[m[1]]}/${ROOT[m[2]]}`;
+  m=y.match(RX1);if(m&&y!=="einer"&&y!=="eina"){erOnly=erOnly===null?ROOT[m[1]]:-1;return String(ROOT[m[1]])}
   if(WN[y]!=null)return String(WN[y]);
   m=y.match(/^(\d+)er$/);if(m)return m[1];
   return y;
  });
+ // „11“ ohne Kreaturtyp ist die Elfe, nicht die Zahl
+ if(had11&&!w.some(x=>x&&!/^[\d\/]+$/.test(x)))w.forEach((x,k)=>{if(x==="11")w[k]="elf"});
  t=" "+w.join(" ")+" ";
- // zusammengezogene Ziffern der Spracherkennung: 144 → 1× 4/4, 44 → 4/4
  t=t.replace(/(^|\s)(\d)(\d)(\d)(?=\s)/g,"$1$2 $3/$4").replace(/(^|\s)(\d)(\d)(?=\s)/g,"$1$2/$3");
  let pt=null,n=null;
- const m=t.match(/(^|\s)(\d{1,2})\/(\d{1,2})(?=\s)/);
- if(m){pt=[+m[2],+m[3]];t=t.replace(m[0]," ")}
+ const mm=t.match(/(^|\s)(\d{1,2})\/(\d{1,2})(?=\s)/);
+ if(mm){pt=[+mm[2],+mm[3]];t=t.replace(mm[0]," ")}
  let nums=(t.match(/(^|\s)\d+(?=\s)/g)||[]).map(x=>+x.trim());
  if(!pt&&nums.length>=2){pt=nums.slice(-2);nums=nums.slice(0,-2)}
- // ein einzelner „Vierer“ ohne zweite Zahl = 4/4
  if(!pt&&erOnly>=0&&erOnly!==null&&nums.length===1){pt=[erOnly,erOnly];nums=[]}
  if(nums.length)n=nums[0];else if(art)n=1;
  return {n:n?Math.min(8,n):null,pt,rest:t.replace(/(^|\s)[\d\/]+(?=\s)/g," ").replace(/\s+/g," ").trim()};
 }
+// ---------- „Meintest du“: ähnlich klingende Token-Typen ----------
+const KNOWN=["treasure","clue","food","blood","map","powerstone","gold","shard","junk","incubator","goblin","elf","zombie","soldier","spirit","saproling","human","warrior","beast","cat","angel","dragon","insect","elemental","faerie","plant","wolf","knight","vampire","bird","rat","snake","squirrel","frog","pirate","thopter","servo","construct","golem","cleric","wizard","rogue","shaman","druid","horror","demon","devil","djinn","dinosaur","hydra","ooze","myr","germ","wurm","giant","ogre","orc","troll","treefolk","spider","bat","bear","boar","elk","ape","monkey","dog","fox","ox","goat","sheep","rabbit","hound","horse","kraken","octopus","fish","whale","crab","shark","serpent","eldrazi","spawn","scion","drone","illusion","avatar","robot","gnome","kobold","minion","skeleton","thrull","homunculus","sliver","juggernaut","weird","nightmare","shade","specter","wraith","salamander","lizard","elephant","rhino","unicorn","pegasus","griffin","sphinx","phoenix","hippo","mutant","army","walker","assembly-worker","citizen","detective","mercenary","villain","hero","ninja","samurai","monk","berserker","scout","advisor","artificer","peasant","noble","boar","badger","otter","mouse","bee","beeble","hellion","elk"];
+const KSET=new Set([...KNOWN,...Object.values(de)]);
+const pkey=w=>w.toLowerCase().replace(/ph/g,"f").replace(/th/g,"t").replace(/ck/g,"k").replace(/[zc]/g,"s").replace(/w/g,"v").replace(/ou|oo/g,"u").replace(/ee|ea|ie|y/g,"i").replace(/sch/g,"sh").replace(/ä/g,"e").replace(/ö/g,"o").replace(/ü/g,"u").replace(/h/g,"").replace(/(.)\1+/g,"$1");
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function similar(word){
+ const k=pkey(word),out=[];
+ for(const c of new Set([...KNOWN,...Object.keys(de)])){const kc=pkey(c),dd=lev(k,kc),lim=Math.max(1,Math.floor(Math.max(k.length,kc.length)/3));if(dd<=lim)out.push({w:de[c]||c,d:dd})}
+ const seen=new Set();return out.sort((a,b)=>a.d-b.d).filter(x=>!seen.has(x.w)&&seen.add(x.w)).map(x=>x.w).slice(0,4);
+}
+// unbekannte Wörter durch den ähnlichsten Typ ersetzen; Alternativen für die „Meintest du“-Zeile
+function fuzzyFix(text){
+ const alts=[];let changed=false;
+ const out=text.split(/\s+/).map(w=>{const sw=stem(w.toLowerCase());if(!w||KSET.has(sw)||/^[\d\/]+$/.test(w)||stop.has(w.toLowerCase()))return w;const s=similar(sw);if(s.length){changed=true;alts.push(...s);return s[0]}return w}).join(" ");
+ return {text:out,changed,alts:[...new Set(alts)]};
+}
+function showDym(alts,orig){
+ const D=$("dym");D.innerHTML="";if(!alts||!alts.length){D.hidden=true;return}
+ const l=document.createElement("span");l.textContent="Meintest du:";D.append(l);
+ alts.forEach(a=>{const b=document.createElement("button");b.type="button";b.textContent=cap(a);b.onclick=()=>voice(orig.replace(/\S+$/,"")+" "+a);D.append(b)});
+ D.hidden=false;
+}
 function countOf(t){const m=t.match(CNT);if(!m)return null;return /^\d+$/.test(m[1])?+m[1]:CNTN[m[1].toLowerCase()]}
-const strip=t=>t.replace(RND," ").replace(MODW," ").replace(CNT," ").replace(/\s+/g," ").trim();
+const strip=t=>t.replace(/nicht[\s-]*kreatur\w*|nichtkreatur\w*|non[\s-]*creature\w*|noncreature\w*|\bkeine?n?\b/gi," ").replace(RND," ").replace(MODW," ").replace(CNT," ").replace(/\s+/g," ").trim();
 // Token-Kandidaten mit Modi: alt = älteste zuerst, schön = Fullart/Showcase/randlos zuerst, absurd = Un-Sets
 async function candidates(text,m,pt){
  const p=parseVoice(text);if(pt)p.pt=pt;if(!p.types.length)return {p,list:[]};
  if(offline){const known=new Set([...Object.values(de),...moreNames.map(x=>x.toLowerCase())]);if(!p.types.some(x=>known.has(x)))return {p,list:[]};return {p,list:[fakeItem(p.types.map(cap).join(" "),0,p.cols.length?p.cols.map(c=>c.toUpperCase()):undefined,p.pt?p.pt.join("/"):undefined)]}}
  const dir=m.old?"asc":"desc",fun=m.funny?" st:funny":"",nice=" (is:fullart or frame:showcase or border:borderless or is:etched or frame:extendedart)";
- const get=async q=>((await sf(`${API}/cards/search?q=${encodeURIComponent(q)}&order=released&dir=${dir}&unique=art&include_extras=true`,null,true)).data||[]).map(toItem).filter(Boolean);
+ const kq=m.kind==="non"?" -t:creature":m.kind==="creature"?" t:creature":"";
+ const get=async q=>sideItems((await sf(`${API}/cards/search?q=${encodeURIComponent(q+kq)}&order=released&dir=${dir}&unique=art&include_extras=true`,null,true)).data||[],p.types,p.pt,m.kind);
  for(const q of queries(p)){
   let l=[];
   try{if(m.pretty)l=await get(q+fun+nice);if(!l.length)l=await get(q+fun)}catch(e){}
@@ -853,7 +910,7 @@ async function randomTokens(kind,n,p,m){
  for(let i=0;i<n*4&&out.length<n;i++){
   let c;try{c=await sf(API+"/cards/random?q="+encodeURIComponent(q),null,true)}catch(e){break}
   if(!c||c.object==="error")break;
-  const it=toItem(c),k=c.illustration_id||c.id;if(it&&!seen.has(k)){seen.add(k);out.push({...it,mystery:true})}
+  const fs=faces(c),ok=fs.filter(f=>faceMatch(f,p.types,p.pt,kind)),f=(ok.length?ok:[fs[0]])[Math.random()*(ok.length||1)|0],it=toItem(f),k=(f.illustration_id||c.id)+(f._face||"");if(it&&!seen.has(k)){seen.add(k);out.push({...it,mystery:true})}
  }
  return out;
 }
@@ -878,18 +935,28 @@ async function voice(text){
  if(vm){vbHide();const nm=vm[1].replace(/[.?!]+$/,"").trim();$("q").value=nm;$("qX").hidden=false;showCardTokens(nm);return}
  const parts=text.split(/\s+(?:und|and|plus|sowie)\s+|\s*[&+,]\s*/i).map(x=>x.trim()).filter(Boolean).slice(0,3);
  vb(`„${text}“ · suche …`,"busy");
- const res=[];
+ const res=[];let dymAlts=null;
  for(const part of parts){
   const v=voiceNums(part),n=v.n,clean=strip(v.rest);
-  const r=await candidates(clean,m,v.pt);
+  // nur „Nichtkreatur-Spielstein“ (ohne Typ) → Auswahl aller Nicht-Kreatur-Tokens
+  if(m.kind==="non"&&!v.pt&&!parseVoice(clean).types.length&&parts.length===1){
+   vb("suche Nicht-Kreatur-Tokens …","busy");let l=[];
+   try{l=uniqOid(sideItems((await sf(`${API}/cards/search?q=${encodeURIComponent("t:token -t:creature -t:emblem game:paper")}&order=released&dir=desc&unique=cards`,null,true)).data||[],null,null,"non"))}catch(e){}
+   vbHide();if(!l.length){vbMsg("Nichts gefunden",2600);return}
+   searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
+   setMsg(text,`${l.length} Nicht-Kreatur-Tokens`);gridGroups([{title:"Nicht-Kreatur-Tokens · neueste zuerst",items:l.map(applyPref)}],[]);toResults();return}
+  // nur eine Stärke erkannt → Token-Finder mit dieser Stärke öffnen
+  if(v.pt&&!parseVoice(clean).types.length&&parts.length===1){vbHide();openFd();fdPick(v.pt.join("/"));return}
+  let r=await candidates(clean,m,v.pt),fz=null;
   if(r.list.length){
-   const oids=new Set(r.list.map(i=>i.oid));let list=r.list,clear=oids.size===1;
+   const oids=new Set(r.list.map(i=>i.oid));let list=r.list,clear=oids.size===1&&!(r.p.types.length&&!r.p.pt&&KNOWN.slice(10).includes(r.p.types[0]));
    // Stärke genannt und es gibt einen Token mit genau diesem Namen → den schlichtesten (ohne Zusatzfähigkeiten) nehmen
    if(!clear&&r.p.pt){const nm=r.p.types.join(" ").toLowerCase(),ex=list.filter(i=>i.name.toLowerCase()===nm||i.name.toLowerCase()===nm+"s");
     if(ex.length){const plain=ex.reduce((a,b)=>(b.ot||0)<(a.ot||0)?b:a);list=[plain,...list.filter(i=>i!==plain)];clear=true}}
    res.push({part,n,list,clear,title:r.p.pt?null:`„${clean}“ · neueste zuerst`});continue}
   // kein Token? Vielleicht eine echte Karte, die Tokens erzeugt (z. B. Hornet Queen)
   const ct=clean.length>2?await cardTokens(clean):null;
+  if(!(ct&&ct.list.length)){fz=fuzzyFix(clean);if(fz.changed){const r2=await candidates(fz.text,m,v.pt);if(r2.list.length){dymAlts=fz.alts;res.push({part,n,list:uniqOid(r2.list),clear:false,title:`„${fz.text}“ · neueste zuerst`});continue}}}
   if(ct&&ct.list.length){
    if(parts.length===1){vbHide();$("q").value=ct.card;$("qX").hidden=false;placeMic();searchId++;openCV({name:ct.card,img:ct.img||"",items:ct.list.map(x=>x.it)});toCard();return}
    res.push({part,n,list:ct.list.map(x=>x.it),clear:ct.list.length===1,title:`Tokens von ${ct.card}`});continue;
@@ -897,7 +964,10 @@ async function voice(text){
   res.push({part,n,list:[]});
  }
  const miss=res.filter(x=>!x.list.length);
- if(miss.length===res.length){vbMsg(`„${text}“ – nichts gefunden`,3200);return}
+ if(miss.length===res.length){
+  const fz=fuzzyFix(strip(voiceNums(text).rest));
+  if(fz.alts.length){vbHide();searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();setMsg(text,"nichts gefunden");$("res").innerHTML="";showDym(fz.alts,text);toResults();return}
+  vbMsg(`„${text}“ – nichts gefunden`,3200);return}
  vbHide();
  // eindeutig → direkt in die Druckvorschau
  if(!miss.length&&res.every(x=>x.clear)){
@@ -910,6 +980,7 @@ async function voice(text){
  searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
  setMsg(text,(miss.length?`„${miss.map(x=>x.part).join("“, „")}“ nicht gefunden · `:"")+"bitte auswählen");
  gridGroups(res.filter(x=>x.list.length).map(x=>({title:x.title||`Für „${x.part}“`,items:x.list.map(applyPref)})),[]);
+ showDym(dymAlts,text);
  toResults();
 }
 
@@ -1156,7 +1227,7 @@ $("recX").onclick=()=>{const b=$("recX");
  if(!b.dataset.c){b.dataset.c=1;b.textContent="Wirklich leeren?";clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.c;b.textContent="Leeren"},3500);return}
  recent=[];try{localStorage.setItem("tf-pref",JSON.stringify({pref,recent}))}catch(e){}renderRecent()};
 async function start(){
- renderRecent();
+ renderRecent();$("dym").hidden=true;
  $("msg").innerHTML="<strong>Beliebt</strong><span></span>";$("moreW").hidden=false;setTimeout(feedMore,900);
  try{const c=JSON.parse(localStorage.getItem("tf-favs2")||"null");if(c&&Date.now()-c.t<864e5&&c.items.length){grid(withPrefs(c.items));return}}catch(e){}
  try{
@@ -1206,12 +1277,12 @@ function toResults(){const y=$("msg").getBoundingClientRect().top+scrollY-(docum
 function resetSearch(){searchId++;sugId++;$("q").value="";$("qX").hidden=true;hideSug();closeCV();placeMic();start();scrollTo({top:0,behavior:"smooth"})}
 async function search(t){
  t=t.trim();if(!t){resetSearch();return}
- const p=parseVoice(t),id=++searchId;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("qX").hidden=false;hideSug();placeMic();
+ const p=parseVoice(t),id=++searchId;closeCV();$("dym").hidden=true;$("moreW").hidden=true;$("recW").hidden=true;$("qX").hidden=false;hideSug();placeMic();
  setMsg(t,"sucht …");toResults();
  try{
   if(offline)throw 0;
   let items=[];
-  if(p.types.length)for(const q of queries(p)){items=uniqOid((await scryQ(q)).map(toItem).filter(Boolean)).map(applyPref);if(items.length)break}
+  if(p.types.length)for(const q of queries(p)){items=uniqOid(sideItems(await scryQ(q),p.types,p.pt)).map(applyPref);if(items.length)break}
   if(id!==searchId)return;
   const groups=await cardGroups(t,!items.length);
   if(id!==searchId)return;
@@ -1315,8 +1386,8 @@ async function fdPick(pt){
  if(offline){FD.cards=moreNames.map((n,i)=>({name:n,type_line:"Token Creature — "+n,colors:[["W"],["U"],["B"],["R"],["G"],[],["W","U"],["B","R"],["R","G","W"],["G","W"]][i%10],power:pt.split("/")[0],toughness:pt.split("/")[1],image_uris:{normal:fakeItem(n,1,undefined,pt).thumb,png:fakeItem(n,1,undefined,pt).src},oracle_id:"f"+i}));FD.load=0;fdDraw();return}
  const [p,t]=pt.split("/");
  let url=`${API}/cards/search?q=${encodeURIComponent(`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
- try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all;fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
- if(FD.load!==id)return;FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
+ try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all.flatMap(faces).filter(f=>faceMatch(f,null,[p,t]));fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
+ if(FD.load!==id)return;all=all.flatMap(faces).filter(f=>faceMatch(f,null,[p,t]));FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
 }
 
 // ---------- Live-Vorschläge: Karte antippen → ihre Tokens ----------
@@ -1387,10 +1458,19 @@ function showPv(){$("printed").textContent="";$("arts").hidden=true;artSlot=null
 const MYST="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d87a"/><stop offset=".5" stop-color="#a8781f"/><stop offset="1" stop-color="#f0cf6a"/></linearGradient><radialGradient id="b" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#3a2a12"/><stop offset="1" stop-color="#0e0b07"/></radialGradient></defs><rect width="630" height="880" rx="30" fill="#0b0a08"/><rect x="22" y="22" width="586" height="836" rx="20" fill="url(#b)" stroke="url(#g)" stroke-width="6"/><rect x="44" y="44" width="542" height="792" rx="12" fill="none" stroke="url(#g)" stroke-opacity=".45" stroke-width="2"/><text x="315" y="520" text-anchor="middle" font-family="Georgia,serif" font-size="330" fill="url(#g)">?</text><text x="315" y="680" text-anchor="middle" font-family="Georgia,serif" font-size="40" letter-spacing="6" fill="#e9c86a">ÜBERRASCHUNG</text></svg>');
 const hid=x=>x&&x.mystery&&!$("pvRv").checked;
 $("pvRv").onchange=()=>drawPv();
+// Legendary Mode: goldener Rahmen statt des schwarzen Kartenrands (abschaltbar)
+let goldPrint=true;try{goldPrint=localStorage.getItem("tf-goldprint")!=="0"}catch(e){}
+$("pvGp").checked=goldPrint;$("pvGp").onchange=()=>{goldPrint=$("pvGp").checked;try{localStorage.setItem("tf-goldprint",goldPrint?"1":"0")}catch(e){}drawPv()};
+const goldOn=()=>document.body.classList.contains("mythic")&&goldPrint;
+let gcN=0;
+function goldCard(){
+ const id="gc"+(++gcN),B=27,rr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
+ return `<svg class="gcF" viewBox="0 0 630 880" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="260" height="260"><image href="${foil()}" width="260" height="260" preserveAspectRatio="none"/></pattern></defs><path fill-rule="evenodd" fill="url(#${id})" d="${rr(0,0,630,880,30)}${rr(B,B,630-2*B,880-2*B,8)}"/><path d="${rr(B,B,630-2*B,880-2*B,8)}" fill="none" stroke="#24180a" stroke-width="3"/><path d="${rr(B-5,B-5,630-2*B+10,880-2*B+10,11)}" fill="none" stroke="#fff3c4" stroke-opacity=".5" stroke-width="1.5"/><path d="${rr(1.5,1.5,627,877,29)}" fill="none" stroke="#5a3e0e" stroke-width="3"/></svg>`;
+}
 function drawPv(){
- $("rvL").hidden=!sheets.flat().some(x=>x&&x.mystery);
+ $("rvL").hidden=!sheets.flat().some(x=>x&&x.mystery);$("gpL").hidden=!document.body.classList.contains("mythic");
  [0,1].forEach(k=>{const p=$("p"+k);p.textContent="";p.classList.toggle("pick",artSlot===k);
-  if(slots[k]){const i=document.createElement("img");i.src=hid(slots[k])?MYST:slots[k].src;i.alt=label(slots[k]);p.append(i);if(slots[k].proxy)p.insertAdjacentHTML("beforeend",proxyTag(slots[k]))}else p.textContent="leer"});
+  if(slots[k]){const i=document.createElement("img");i.src=hid(slots[k])?MYST:slots[k].src;i.alt=label(slots[k]);p.append(i);if(goldOn()&&!hid(slots[k]))p.insertAdjacentHTML("beforeend",goldCard());if(slots[k].proxy)p.insertAdjacentHTML("beforeend",proxyTag(slots[k]))}else p.textContent="leer"});
  $("ctl").innerHTML="";
  [0,1].forEach(k=>{
   const d=document.createElement("div"),o=slots[1-k];
@@ -1495,7 +1575,7 @@ $("doPrint").onclick=()=>{
  if(w.length&&warnOk!==sheets.length){warnOk=sheets.length;$("printed").textContent=w[0]+" Nochmal auf Forge tippen zum Drucken.";$("doPrint").querySelector("small").textContent="trotzdem drucken";return}
  warnOk=0;
  sheets.flat().reverse().forEach(x=>remember(x,true));renderRecent();
- $("print").innerHTML=sheets.map(([a,b])=>`<div class="pg">${[a,b].map(x=>`<div class="pc"><img src="${esc(x.src)}">${proxyTag(x)}</div>`).join("")}</div>`).join("");
+ $("print").innerHTML=sheets.map(([a,b])=>`<div class="pg">${[a,b].map(x=>`<div class="pc"><img src="${esc(x.src)}">${goldOn()?goldCard():""}${proxyTag(x)}</div>`).join("")}</div>`).join("");
  $("printed").textContent="Im Druckdialog: Selphy, Postkarte, „ohne Rand“ aus.";
  forgeFx(slots.map((x,i)=>x||slots[1-i]).map(x=>hid(x)?{...x,src:MYST}:x),sheets.length).then(()=>setTimeout(()=>{try{window.print()}catch(e){}},120));
 };
@@ -1769,19 +1849,27 @@ function drawFrame(){
  const inner=(o)=>rr2(T-o,Y+T-o,W-2*(T-o),h-2*(T-o),Math.max(0,rt-T+o),Math.max(0,rb-T+o));
  const ring=rr2(0,Y,W,h,rt,rb)+inner(0);
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ const hb=g.querySelector("#gfHit");if(hb)Object.assign(hb.style,{left:cx-hw+"px",top:Y+"px",width:2*hw+"px",height:D+18+"px"});
  svg.innerHTML=`<defs>${foilPat("gfP",300)}<linearGradient id="gfL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H*.35}"><stop offset=".44" stop-color="#fff8de" stop-opacity="0"/><stop offset=".5" stop-color="#fff8de" stop-opacity=".3"/><stop offset=".56" stop-color="#fff8de" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="${-W*1.2} 0;${W*1.2} 0" dur="12s" repeatCount="indefinite"/></linearGradient></defs>
 ${Y?`<rect width="${W}" height="${Y+1}" fill="#0c0b09"/>`:""}<path fill-rule="evenodd" fill="url(#gfP)" d="${ring}"/><path d="${inner(0)}" fill="none" stroke="#24180a" stroke-width="2"/><path d="${inner(2.5)}" fill="none" stroke="#fff3c4" stroke-opacity=".4" stroke-width=".8"/><path d="${inner(-5)}" fill="none" stroke="#e9c86a" stroke-opacity=".35"/>
-<g transform="translate(0,${Y})">${crownSVG("gfP",cx,hw,T,e,D,22)}<path fill="url(#gfL)" d="${crownD(cx,hw,T,e,D)}"/></g><path fill-rule="evenodd" fill="url(#gfL)" d="${ring}"/>`;
+<g transform="translate(0,${Y})" class="gfCr">${crownSVG("gfP",cx,hw,T,e,D,22)}<path fill="url(#gfL)" d="${crownD(cx,hw,T,e,D)}"/></g><path fill-rule="evenodd" fill="url(#gfL)" d="${ring}"/>`;
 }
 function goldFrame(){
  const g=$("goldF");if(g.dataset.b)return;g.dataset.b=1;
- g.innerHTML=`<div class="gfH"></div><svg class="gfS" aria-hidden="true"></svg>`;
+ g.innerHTML=`<div class="gfH"></div><svg class="gfS" aria-hidden="true"></svg><div id="gfHit" role="button" aria-label="Legendary Mode beenden: Krone 3 Sekunden gedrückt halten"><span>Halten zum Beenden …</span></div>`;
+ // Krone 3 s gedrückt halten → Legendary Mode beenden
+ const hit=g.querySelector("#gfHit");let ht=0,x0=0,y0=0;
+ const cancel=()=>{clearTimeout(ht);ht=0;g.classList.remove("ex")};
+ hit.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;g.classList.add("ex");ht=setTimeout(()=>{cancel();navigator.vibrate?.([20,60,20]);mythicOff();heard("Legendary Mode beendet",2600)},3000)});
+ hit.addEventListener("pointermove",e=>{if(ht&&Math.hypot(e.clientX-x0,e.clientY-y0)>14)cancel()});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>hit.addEventListener(ev,cancel));
+ hit.addEventListener("contextmenu",e=>e.preventDefault());
  for(let i=0;i<16;i++){const m=document.createElement("i");m.className="gfM";const l=Math.random()<.5;m.style.cssText=`--x:${l?rnd(.5,6):rnd(94,99.5)}%;--s:${rnd(2,5).toFixed(1)}px;--t:${rnd(7,13).toFixed(1)}s;--d:${-rnd(0,13).toFixed(1)}s;--dx:${rnd(-24,24).toFixed(0)}px`;g.append(m)}
  let t=0;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(drawFrame,150)});
 }
 function mythicOn(until){
  goldFrame();document.body.classList.add("mythic");$("goldF").hidden=false;drawFrame();
- $("myth").textContent="Mythic Mode · bis 0:00 Uhr";
+ $("myth").textContent="Legendary Mode · bis 0:00 Uhr";
  clearTimeout(mythicOn._t);mythicOn._t=setTimeout(mythicOff,Math.max(0,until-Date.now()));
 }
 function mythicOff(){document.body.classList.remove("mythic");$("goldF").hidden=true;try{localStorage.removeItem("tf-mythic")}catch(e){}}
@@ -1810,9 +1898,9 @@ function emblem(){
 async function mythicWin(){
  const until=midnight();try{localStorage.setItem("tf-mythic",String(until))}catch(e){}
  const fx=document.createElement("div");fx.id="mFx";
- fx.innerHTML=`<div class="mRay"></div><div class="mStage"><div class="mWin"><div class="mArt"></div></div><div class="mFr"><div></div><div></div></div><svg class="mCr" aria-hidden="true"></svg><div class="mWave"></div></div><div class="mTx"><strong>Mythic Mode</strong><span>freigeschaltet bis heute 24:00 Uhr</span><small></small></div>`;
+ fx.innerHTML=`<div class="mRay"></div><div class="mStage"><div class="mWin"><div class="mArt"></div></div><div class="mFr"><div></div><div></div></div><svg class="mCr" aria-hidden="true"></svg><div class="mWave"></div></div><div class="mShade"></div><div class="mTx"><strong>Legendary Mode</strong><span>freigeschaltet bis heute 24:00 Uhr</span><small></small></div>`;
  document.body.append(fx);
- let closed=false;const end=()=>{if(closed)return;closed=true;fx.classList.add("out");setTimeout(()=>fx.remove(),700)};
+ let closed=false;const end=()=>{if(closed)return;closed=true;fx.classList.add("out");setTimeout(()=>{fx.remove();$("goldF").style.zIndex=""},700)};
  fx.onclick=()=>{if(fx.classList.contains("climax"))end()};
  // Sammeln: Goldstaub strömt zur Mitte, während das Artwork lädt
  let gathering=true,orb=0;const gx=innerWidth/2,gy=innerHeight*.4;
@@ -1826,17 +1914,18 @@ async function mythicWin(){
  const [art]=await Promise.all([Promise.race([prepEpic(),sleep(3500).then(()=>null)]),sleep(still.matches?0:1000)]);
  const A0=art||{src:emblem(),w:640,h:460,name:"",artist:""};
  if(closed){gathering=false;return}
- const asp=A0.w/A0.h,W=Math.min(innerWidth*.86,580,innerHeight*.44*asp),H=W/asp;
+ // Artwork füllt den ganzen Bildschirm (wie background-size: cover)
+ const W=innerWidth,H=innerHeight,sc=Math.max(W/A0.w,H/A0.h),bw=A0.w*sc,bh=A0.h*sc,ox=(bw-W)/2,oy=(bh-H)/2;
  const st=fx.querySelector(".mStage"),A=fx.querySelector(".mArt");st.style.width=W+"px";st.style.height=H+"px";
  {const cw=W+20,c=fx.querySelector(".mCr");c.setAttribute("viewBox",`0 0 ${cw} 38`);c.innerHTML=`<defs>${foilPat("mcP",200)}</defs>${crownSVG("mcP",cw/2,Math.min(W*.3,170),7,14,30,16)}`}
  fx.querySelector("small").textContent=A0.name?`${A0.name} · Illus. ${A0.artist}`:"Die Schmiede ehrt dich";
  const sr=st.getBoundingClientRect(),scx=sr.left+W/2,scy=sr.top+H/2;
  fx.querySelector(".mRay").style.top=scy+"px";fx.style.setProperty("--cy",scy+"px");
  gathering=false;
- const cols=9,rows=Math.max(4,Math.round(cols/asp)),tw=W/cols,th=H/rows;let maxEnd=0;
+ const cols=W<700?6:10,rows=Math.max(4,Math.round(cols*H/W)),tw=W/cols,th=H/rows;let maxEnd=0;
  if(!still.matches)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   const t=document.createElement("i");
-  Object.assign(t.style,{left:x*tw+"px",top:y*th+"px",width:tw+.6+"px",height:th+.6+"px",backgroundImage:`url("${A0.src}")`,backgroundSize:`${W}px ${H}px`,backgroundPosition:`${-x*tw}px ${-y*th}px`});
+  Object.assign(t.style,{left:x*tw+"px",top:y*th+"px",width:tw+.6+"px",height:th+.6+"px",backgroundImage:`url("${A0.src}")`,backgroundSize:`${bw}px ${bh}px`,backgroundPosition:`${-x*tw-ox}px ${-y*th-oy}px`});
   A.append(t);
   const dx=(x+.5)/cols-.5,dy=(y+.5)/rows-.5,d=Math.hypot(dx,dy)/.7,a=Math.atan2(dy,dx)+rnd(-.7,.7),R0=Math.max(innerWidth,innerHeight)*rnd(.55,.95);
   const delay=d*700+rnd(0,450),dur=rnd(1100,1500);maxEnd=Math.max(maxEnd,delay+dur);
@@ -1849,14 +1938,14 @@ async function mythicWin(){
  // Höhepunkt
  A.style.backgroundImage=`url("${A0.src}")`;
  requestAnimationFrame(()=>A.querySelectorAll("i").forEach(t=>t.remove()));
- fx.classList.add("climax");mythicOn(until);navigator.vibrate?.([18,40,30]);
+ fx.classList.add("climax");mythicOn(until);$("goldF").style.zIndex="21";navigator.vibrate?.([18,40,30]);
  if(!still.matches){
   st.animate([{transform:"scale(1)"},{transform:"scale(1.035)"},{transform:"scale(.995)"},{transform:"scale(1)"}],{duration:650,easing:"ease-out"});
   for(let i=0;i<180;i++){const a=rnd(0,Math.PI*2),v=rnd(2,13);emit({x:scx+Math.cos(a)*rnd(0,W*.3),y:scy+Math.sin(a)*rnd(0,H*.3),vx:Math.cos(a)*v,vy:Math.sin(a)*v,ay:.035,drag:.955,life:rnd(1200,2600),size:rnd(3,10),add:true,sp:"gold"})}
   for(let i=0;i<30;i++){const a=rnd(0,Math.PI*2),v=rnd(1,5);emit({x:scx,y:scy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.94,life:rnd(500,900),size:rnd(30,70),add:true,sp:"core",a:.7})}
   FX.hooks.push((now,k)=>{if(closed)return false;if(Math.random()<.35*k)emit({x:rnd(0,innerWidth),y:innerHeight+10,vx:rnd(-.3,.3),vy:rnd(-2.2,-.8),wob:rnd(.3,1),life:rnd(2500,4500),size:rnd(3,7),add:true,sp:"gold",fin:true,a:.8});return true});
  }
- setTimeout(end,7500);
+ setTimeout(end,9000);
 }
 {let u=0;try{u=+localStorage.getItem("tf-mythic")||0}catch(e){}if(u>Date.now())mythicOn(u);else if(u)mythicOff()}
 
