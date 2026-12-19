@@ -559,7 +559,7 @@ function toItem(c){
  const u=c.image_uris||c.card_faces?.[0]?.image_uris||{};if(!u.normal)return null;
  const pt=c.power!=null?c.power+"/"+c.toughness:"";
  const tok=/token/i.test(c.layout||"")||/\bToken\b/.test(c.type_line||c.card_faces?.[0]?.type_line||"");
- return {name:c.name,pt,colors:c.colors||c.card_faces?.[0]?.colors||[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,...(tok?{}:{proxy:true,artist:c.artist||"",set:(c.set||"").toUpperCase(),cn:c.collector_number||""})};
+ return {name:c.name,pt,colors:c.colors||c.card_faces?.[0]?.colors||[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,ot:(c.oracle_text||c.card_faces?.[0]?.oracle_text||"").length,...(tok?{}:{proxy:true,artist:c.artist||"",set:(c.set||"").toUpperCase(),cn:c.collector_number||""})};
 }
 // Reguläre Karten tragen unten immer den Hinweis PROXY
 const proxyTag=it=>!it||!it.proxy?"":`<svg class="pxT" viewBox="0 0 600 42" aria-label="Proxy"><rect width="600" height="42" rx="6" fill="#111"/><text x="16" y="29" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="24" fill="#fff">PROXY</text><text x="118" y="28" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#ddd">${esc([it.artist?"Illus. "+it.artist:"",[it.set,it.cn].filter(Boolean).join(" "),"nicht zum Verkauf"].filter(Boolean).join(" · "))}</text></svg>`;
@@ -800,20 +800,34 @@ function mods(t){t=t.toLowerCase();return {old:/\b(alt|alte|alten|alter|altes|ä
 const anyMod=m=>m.old||m.pretty||m.funny;
 // Zahlen aus Sprache: zwei Zahlen = Stärke (2 1 → 2/1), davor Anzahl (einen/zwei …).
 // Die Spracherkennung zieht Ziffern oft zusammen: „144 Drache“ = 1× 4/4, „44“ = 4/4, „221“ = 2× 2/1.
-const WN={ein:1,eine:1,einen:1,einem:1,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10};
+const WN={null:0,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10};
+const ER={nuller:0,einser:1,zweier:2,dreier:3,vierer:4,fünfer:5,sechser:6,siebener:7,achter:8,neuner:9,zehner:10};
+const ART=new Set(["ein","eine","einen","einem","einer","a","an"]);
 function voiceNums(t){
- t=" "+t.toLowerCase()+" ";
- const art=/\b(ein|eine|einen|einem)\b/.test(t);
- t=t.replace(/(^|\s)(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)(?=\s)/g,(x,a,w)=>a+WN[w]).replace(/(^|\s)(ein|eine|einen|einem)(?=\s)/g,"$1 ");
- t=t.replace(/(\d)\s*(?:\/|:|zu|durch|slash|schräg)\s*(\d)/g,"$1/$2");
- t=t.replace(/\b(\d)(\d)(\d)\b/g,"$1 $2/$3").replace(/(^|\s)(\d)(\d)(?=\s)/g,"$1$2/$3");
+ // Wort für Wort: Zahlwörter, „Einser/Vierer …“ und Zusammensetzungen wie „Zweivierer“ (= 2/4)
+ const cmp=new RegExp("^(null|eins|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)-?("+Object.keys(ER).join("|")+")$");
+ let art=false,erOnly=null;
+ const w=t.toLowerCase().replace(/(\d)\s*(?:\/|:|zu|durch|slash|schräg)\s*(\d)/g,"$1/$2").split(/\s+/).filter(Boolean).map(x=>{
+  const y=x.replace(/[.,!?;]+$/,"");
+  if(ART.has(y)){art=true;return ""}
+  let m=y.match(cmp);if(m)return `${m[1]==="ein"?1:WN[m[1]]}/${ER[m[2]]}`;
+  if(ER[y]!=null){erOnly=erOnly===null?ER[y]:-1;return String(ER[y])}
+  if(WN[y]!=null)return String(WN[y]);
+  m=y.match(/^(\d+)er$/);if(m)return m[1];
+  return y;
+ });
+ t=" "+w.join(" ")+" ";
+ // zusammengezogene Ziffern der Spracherkennung: 144 → 1× 4/4, 44 → 4/4
+ t=t.replace(/(^|\s)(\d)(\d)(\d)(?=\s)/g,"$1$2 $3/$4").replace(/(^|\s)(\d)(\d)(?=\s)/g,"$1$2/$3");
  let pt=null,n=null;
- const m=t.match(/\b(\d{1,2})\/(\d{1,2})\b/);
- if(m){pt=[+m[1],+m[2]];t=t.replace(m[0]," ")}
- let nums=(t.match(/\b\d+\b/g)||[]).map(Number);
+ const m=t.match(/(^|\s)(\d{1,2})\/(\d{1,2})(?=\s)/);
+ if(m){pt=[+m[2],+m[3]];t=t.replace(m[0]," ")}
+ let nums=(t.match(/(^|\s)\d+(?=\s)/g)||[]).map(x=>+x.trim());
  if(!pt&&nums.length>=2){pt=nums.slice(-2);nums=nums.slice(0,-2)}
+ // ein einzelner „Vierer“ ohne zweite Zahl = 4/4
+ if(!pt&&erOnly>=0&&erOnly!==null&&nums.length===1){pt=[erOnly,erOnly];nums=[]}
  if(nums.length)n=nums[0];else if(art)n=1;
- return {n:n?Math.min(8,n):null,pt,rest:t.replace(/\b\d+\b/g," ").replace(/\s+/g," ").trim()};
+ return {n:n?Math.min(8,n):null,pt,rest:t.replace(/(^|\s)[\d\/]+(?=\s)/g," ").replace(/\s+/g," ").trim()};
 }
 function countOf(t){const m=t.match(CNT);if(!m)return null;return /^\d+$/.test(m[1])?+m[1]:CNTN[m[1].toLowerCase()]}
 const strip=t=>t.replace(RND," ").replace(MODW," ").replace(CNT," ").replace(/\s+/g," ").trim();
@@ -868,7 +882,12 @@ async function voice(text){
  for(const part of parts){
   const v=voiceNums(part),n=v.n,clean=strip(v.rest);
   const r=await candidates(clean,m,v.pt);
-  if(r.list.length){const oids=new Set(r.list.map(i=>i.oid));res.push({part,n,list:r.list,clear:oids.size===1});continue}
+  if(r.list.length){
+   const oids=new Set(r.list.map(i=>i.oid));let list=r.list,clear=oids.size===1;
+   // Stärke genannt und es gibt einen Token mit genau diesem Namen → den schlichtesten (ohne Zusatzfähigkeiten) nehmen
+   if(!clear&&r.p.pt){const nm=r.p.types.join(" ").toLowerCase(),ex=list.filter(i=>i.name.toLowerCase()===nm||i.name.toLowerCase()===nm+"s");
+    if(ex.length){const plain=ex.reduce((a,b)=>(b.ot||0)<(a.ot||0)?b:a);list=[plain,...list.filter(i=>i!==plain)];clear=true}}
+   res.push({part,n,list,clear,title:r.p.pt?null:`„${clean}“ · neueste zuerst`});continue}
   // kein Token? Vielleicht eine echte Karte, die Tokens erzeugt (z. B. Hornet Queen)
   const ct=clean.length>2?await cardTokens(clean):null;
   if(ct&&ct.list.length){
