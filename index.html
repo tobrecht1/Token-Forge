@@ -176,6 +176,7 @@ button{font-family:inherit;cursor:pointer}
 .lbl button.fold i{display:inline-block;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
 .lbl button.fold[aria-expanded=false] i{transform:rotate(-45deg)}
 #moreEnd{height:1px}
+.moreB{grid-column:1/-1;min-height:44px;border-radius:22px;border:1px solid #3a3836;background:none;color:var(--ink);font:500 14px Inter,sans-serif}
 #cardV{margin:4px 0 30px}
 #cardV .lbl span{white-space:nowrap;flex:1;text-align:right}
 #cvI{display:block;width:min(74vw,340px);aspect-ratio:488/680;object-fit:cover;margin:0 auto;border-radius:4.75%/3.4%;box-shadow:0 26px 60px -18px #000;background:#222}
@@ -797,11 +798,28 @@ const CNT=/(?<![\d\/]\s?)\b(\d+|zwei|drei|vier|fünf|sechs|sieben|acht)\b(?!\s*[
 const CNTN={zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8};
 function mods(t){t=t.toLowerCase();return {old:/\b(alt|alte|alten|alter|altes|ältest\w*|klassisch\w*|original\w*|retro)\b/.test(t),pretty:/\b(schön\w*|hübsch\w*|coolst\w*)\b/.test(t),funny:/\b(absurd\w*|lustig\w*|verrückt\w*|witzig\w*|albern\w*)\b/.test(t)}}
 const anyMod=m=>m.old||m.pretty||m.funny;
+// Zahlen aus Sprache: zwei Zahlen = Stärke (2 1 → 2/1), davor Anzahl (einen/zwei …).
+// Die Spracherkennung zieht Ziffern oft zusammen: „144 Drache“ = 1× 4/4, „44“ = 4/4, „221“ = 2× 2/1.
+const WN={ein:1,eine:1,einen:1,einem:1,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10};
+function voiceNums(t){
+ t=" "+t.toLowerCase()+" ";
+ const art=/\b(ein|eine|einen|einem)\b/.test(t);
+ t=t.replace(/(^|\s)(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)(?=\s)/g,(x,a,w)=>a+WN[w]).replace(/(^|\s)(ein|eine|einen|einem)(?=\s)/g,"$1 ");
+ t=t.replace(/(\d)\s*(?:\/|:|zu|durch|slash|schräg)\s*(\d)/g,"$1/$2");
+ t=t.replace(/\b(\d)(\d)(\d)\b/g,"$1 $2/$3").replace(/(^|\s)(\d)(\d)(?=\s)/g,"$1$2/$3");
+ let pt=null,n=null;
+ const m=t.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+ if(m){pt=[+m[1],+m[2]];t=t.replace(m[0]," ")}
+ let nums=(t.match(/\b\d+\b/g)||[]).map(Number);
+ if(!pt&&nums.length>=2){pt=nums.slice(-2);nums=nums.slice(0,-2)}
+ if(nums.length)n=nums[0];else if(art)n=1;
+ return {n:n?Math.min(8,n):null,pt,rest:t.replace(/\b\d+\b/g," ").replace(/\s+/g," ").trim()};
+}
 function countOf(t){const m=t.match(CNT);if(!m)return null;return /^\d+$/.test(m[1])?+m[1]:CNTN[m[1].toLowerCase()]}
 const strip=t=>t.replace(RND," ").replace(MODW," ").replace(CNT," ").replace(/\s+/g," ").trim();
 // Token-Kandidaten mit Modi: alt = älteste zuerst, schön = Fullart/Showcase/randlos zuerst, absurd = Un-Sets
-async function candidates(text,m){
- const p=parseVoice(text);if(!p.types.length)return {p,list:[]};
+async function candidates(text,m,pt){
+ const p=parseVoice(text);if(pt)p.pt=pt;if(!p.types.length)return {p,list:[]};
  if(offline){const known=new Set([...Object.values(de),...moreNames.map(x=>x.toLowerCase())]);if(!p.types.some(x=>known.has(x)))return {p,list:[]};return {p,list:[fakeItem(p.types.map(cap).join(" "),0,p.cols.length?p.cols.map(c=>c.toUpperCase()):undefined,p.pt?p.pt.join("/"):undefined)]}}
  const dir=m.old?"asc":"desc",fun=m.funny?" st:funny":"",nice=" (is:fullart or frame:showcase or border:borderless or is:etched or frame:extendedart)";
  const get=async q=>((await sf(`${API}/cards/search?q=${encodeURIComponent(q)}&order=released&dir=${dir}&unique=art&include_extras=true`,null,true)).data||[]).map(toItem).filter(Boolean);
@@ -827,9 +845,9 @@ async function randomTokens(kind,n,p,m){
 }
 const pairUp=seq=>{const pr=[];for(let i=0;i<seq.length;i+=2)pr.push([seq[i],seq[i+1]||seq[i]]);return pr};
 async function voiceRandom(text,m){
- const t=text.toLowerCase(),n=Math.min(8,countOf(t)||2);
+ const t=text.toLowerCase(),vn=voiceNums(t),n=vn.n||2;
  const kind=/nicht[\s-]*kreatur|nichtkreatur|keine?n?\s+kreatur/.test(t)?"non":/kreatur/.test(t)?"creature":"";
- const p=parseVoice(strip(t).replace(/nicht[\s-]*kreatur\w*|nichtkreatur\w*|kreatur\w*|spielstein\w*|marken?\b/g," "));
+ const p=parseVoice(strip(vn.rest).replace(/nicht[\s-]*kreatur\w*|nichtkreatur\w*|kreatur\w*|spielstein\w*|marken?\b/g," "));if(vn.pt)p.pt=vn.pt;
  vb(`Mische ${n} zufällige ${m.funny?"absurde ":""}Tokens …`,"busy");
  const items=await randomTokens(kind,n,p,m);
  if(!items.length){vbMsg("Keine passenden Tokens gefunden",3000);return}
@@ -848,9 +866,9 @@ async function voice(text){
  vb(`„${text}“ · suche …`,"busy");
  const res=[];
  for(const part of parts){
-  const n=countOf(part),clean=strip(part);
-  const r=await candidates(clean,m);
-  if(r.list.length){const oids=new Set(r.list.map(i=>i.oid));res.push({part,n,list:r.list,clear:oids.size===1||(!!r.p.pt&&oids.size<=2)});continue}
+  const v=voiceNums(part),n=v.n,clean=strip(v.rest);
+  const r=await candidates(clean,m,v.pt);
+  if(r.list.length){const oids=new Set(r.list.map(i=>i.oid));res.push({part,n,list:r.list,clear:oids.size===1});continue}
   // kein Token? Vielleicht eine echte Karte, die Tokens erzeugt (z. B. Hornet Queen)
   const ct=clean.length>2?await cardTokens(clean):null;
   if(ct&&ct.list.length){
@@ -1147,12 +1165,17 @@ async function cardGroups(t,wide){
  }
  return out;
 }
+// Ergebnisse: jeder Token nur einmal (pro Karte, nicht pro Artwork), höchstens drei Zeilen je Gruppe
+const uniqOid=l=>{const s=new Set();return l.filter(i=>{const k=i.oid||i.name;if(s.has(k))return false;s.add(k);return true})};
+function gridCols(){const c=getComputedStyle($("res")).gridTemplateColumns.split(" ").filter(Boolean).length;return c||3}
 function gridGroups(groups,items){
- const R=$("res");R.innerHTML="";
+ const R=$("res");R.innerHTML="";const max=gridCols()*3;
  const head=t=>{const h=document.createElement("p");h.className="deck gh";h.textContent=t;R.append(h)};
- groups.forEach(g=>{head(g.title||`Tokens von ${g.card}`);g.items.forEach(it=>R.append(tile(it)))});
+ const put=list=>{const l=uniqOid(list);l.slice(0,max).forEach(it=>R.append(tile(it)));
+  if(l.length>max){const b=document.createElement("button");b.type="button";b.className="moreB";b.textContent=`${l.length-max} weitere zeigen`;b.onclick=()=>{const frag=document.createDocumentFragment();l.slice(max).forEach(it=>frag.append(tile(it)));b.replaceWith(frag);mark()};R.append(b)}};
+ groups.forEach(g=>{head(g.title||`Tokens von ${g.card}`);put(g.items)});
  if(groups.length&&items.length)head("Weitere passende Tokens");
- items.forEach(it=>R.append(tile(it)));
+ put(items);
  mark();
 }
 let searchId=0;
@@ -1169,13 +1192,13 @@ async function search(t){
  try{
   if(offline)throw 0;
   let items=[];
-  if(p.types.length)for(const q of queries(p)){items=(await scryQ(q)).slice(0,40).map(toItem).filter(Boolean);if(items.length)break;await sleep(100)}
+  if(p.types.length)for(const q of queries(p)){items=uniqOid((await scryQ(q)).map(toItem).filter(Boolean)).map(applyPref);if(items.length)break}
   if(id!==searchId)return;
   const groups=await cardGroups(t,!items.length);
   if(id!==searchId)return;
   if(!items.length&&groups.length===1){openCV({name:groups[0].card,img:groups[0].img||"",items:groups[0].items});toCard();return}
   const n=groups.reduce((a,g)=>a+g.items.length,0);
-  $("msg").children[1].textContent=groups.length?`${n} Token${n>1?"s":""} von ${groups.length>1?groups.length+" Karten":"der Karte"}${items.length?` · ${items.length} weitere`:""}`:items.length?`${items.length} Varianten, neueste zuerst`:"nichts gefunden";
+  $("msg").children[1].textContent=groups.length?`${n} Token${n>1?"s":""} von ${groups.length>1?groups.length+" Karten":"der Karte"}${items.length?` · ${items.length} weitere`:""}`:items.length?`${items.length} Token${items.length>1?"s":""}`:"nichts gefunden";
   gridGroups(groups,items);
  }catch(e){
   if(id!==searchId)return;
