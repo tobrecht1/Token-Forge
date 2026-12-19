@@ -24,10 +24,9 @@ header{padding-top:calc(18px + env(safe-area-inset-top,0px));display:flex;justif
 h1{margin:0;font:800 clamp(26px,7vw,34px)/1 var(--head);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 h1 i{font-style:normal;color:var(--acc)}
 h1 small{font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:0;text-transform:none;margin-left:8px;vertical-align:middle}
-#hero{height:min(48vh,380px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px;text-align:center}
+#hero{height:min(40vh,320px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px;text-align:center}
 #hero p{margin:0;color:var(--mute);font-size:14px;width:100%;transition:opacity .35s,transform .35s}
 #hero.gone p{opacity:0;transform:translateY(-6px);pointer-events:none}
-#hero.gone{height:0;padding-bottom:0;overflow:hidden}
 #back{color:var(--acc);border:1px solid var(--acc);min-height:50px;padding:0 22px;font:600 16px Inter,sans-serif}
 #back:hover{background:rgba(255,74,28,.1)}
 .mq{display:block;overflow:hidden;margin-top:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
@@ -57,7 +56,53 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:3;background:rgba(20,20,19,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;min-height:78px;transition:padding-left .4s cubic-bezier(.2,.8,.2,1)}
 .dock.fold{padding-left:calc(86px + env(safe-area-inset-left,0px))}
 .dock.typing{padding-left:calc(16px + env(safe-area-inset-left,0px))}
-.dock .forge{padding:6px 18px;font-size:22px}
+.dock .forge{width:54px;min-width:54px;height:54px;min-height:54px;padding:0;border-radius:12px;flex:none}
+.dock .forge svg{width:28px;height:28px;fill:currentColor}
+.dock .forge:disabled{opacity:.45}
+#fdSp{height:52px;flex:none}
+#fdB{position:fixed;left:0;top:0;z-index:6;height:40px;width:150px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0;border-radius:20px;border:1px solid #3a3836;background:#1c1b1a;color:var(--ink);font:500 14px Inter,sans-serif;white-space:nowrap;overflow:hidden;will-change:transform}
+#fdB svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#fdB.ic{width:36px;height:36px;border-radius:50%;border-color:transparent;background:rgba(255,255,255,.07)}
+#fdB.ic span{display:none}
+#fdB.anim{transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s,height .4s,border-radius .4s,background .4s}
+#camBtn.ic{border-color:transparent;background:rgba(255,255,255,.07)}
+.dock.fold:not(.typing) #q{padding-left:46px;padding-right:46px}
+.dock.fold.hasq:not(.typing) #q{padding-right:84px}
+/* Token-Finder */
+#fd{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(8,8,7,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade .25s ease-out}
+#fd[hidden]{display:none}
+.fdBox{width:min(560px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:#171615;border:1px solid #3a3836;border-radius:18px;padding:18px;box-shadow:0 30px 80px -20px #000}
+.fdHd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.fdHd strong{font:800 22px/1 var(--head);text-transform:uppercase;letter-spacing:.03em}
+#fdX{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:400 22px/1 Inter,sans-serif}
+.fdC{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fdC:empty{display:none}
+.fdC button{min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--acc);background:none;color:var(--ink);font:500 13px Inter,sans-serif}
+.fdT{margin:0 0 10px;color:var(--mute);font-size:13px}
+.fdG{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.fdG button{min-height:48px;border-radius:12px;border:1px solid #3a3836;background:#1f1e1c;color:var(--ink);font:700 18px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px}
+.fdG button:disabled{opacity:.3}
+.fdG button small{font:400 11px Inter,sans-serif;color:var(--mute)}
+.fdG.col{grid-template-columns:repeat(6,minmax(0,1fr))}
+.fdG.pair{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px}
+.fdG.typ{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.fdG.typ button{font:500 14px Inter,sans-serif;justify-content:space-between;padding:4px 12px}
+.fdG button.cb{flex-direction:column;gap:3px;min-height:68px;padding:6px 2px}
+.fdG button.cb em{font:500 11px Inter,sans-serif;font-style:normal;color:var(--ink)}
+.fdG button.cb small{font-size:10px}
+.fdG button.zero{opacity:.45}
+.fdG .fdW.cb{flex-direction:row;min-height:48px;gap:8px}
+.fdG .fdW.cb em{font-size:14px}
+.fdCu{grid-column:1/-1;display:flex;align-items:center;gap:6px;border:1px solid var(--acc);border-radius:12px;padding:2px 4px}
+.fdCu input{width:100%;min-width:0;height:42px;border:0;background:none;color:var(--ink);font:700 18px Inter,sans-serif;text-align:center;padding:0}
+.fdCu input:focus{outline:0;background:rgba(255,255,255,.06);border-radius:6px}
+.fdCu button{border:0;background:var(--acc);color:#0a0a0a;border-radius:8px;height:38px;padding:0 18px;font:600 14px Inter,sans-serif;flex:none}
+.pip{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+.fdW{grid-column:1/-1;margin-top:8px;font:500 14px Inter,sans-serif!important}
+.fdN{margin:14px 0 8px;color:var(--mute);font-size:13px}
+.fdR{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.fdR button{padding:0;border:0;background:none;color:var(--ink);text-align:left;font:500 11px/1.25 Inter,sans-serif}
+.fdR img{width:100%;display:block;border-radius:5px;margin-bottom:3px;aspect-ratio:488/680;object-fit:cover;background:#222}
 .lbl .rs{flex:none}
 .lbl>span{flex:1;text-align:right}
 .dkL{flex:1;display:flex;flex-direction:column;gap:4px}
@@ -87,7 +132,7 @@ button{font-family:inherit;cursor:pointer}
  background:linear-gradient(to bottom,#f7a23b 0%,#ef6a22 45%,#d23a1c 100%);
  box-shadow:0 0 0 3px #0a0a0a,0 0 0 4px #4a2a1a}
 #mic.anim{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-@media print{#camBtn,.qt{display:none!important}}
+@media print{#camBtn,#fdB,.qt{display:none!important}}
 #mic svg{width:50px;height:50px;position:relative}
 #mic::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid #ff7a2a;opacity:0}
 #mic.on::after{animation:ring 1.2s ease-out infinite}
@@ -111,6 +156,10 @@ button{font-family:inherit;cursor:pointer}
 .lbl button.fold i{display:inline-block;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
 .lbl button.fold[aria-expanded=false] i{transform:rotate(-45deg)}
 #moreEnd{height:1px}
+#cardV{margin:4px 0 30px}
+#cardV .lbl span{white-space:nowrap;flex:1;text-align:right}
+#cvI{display:block;width:min(74vw,340px);aspect-ratio:488/680;object-fit:cover;margin:0 auto;border-radius:4.75%/3.4%;box-shadow:0 26px 60px -18px #000;background:#222}
+#cvN{margin:14px 0 18px;text-align:center;font:800 24px/1.1 var(--head);text-transform:uppercase;letter-spacing:.02em}
 #cam{padding:0;background:#000;overflow:hidden}
 #camV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #camF{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(72vw,340px,calc(62vh*63/88));aspect-ratio:63/88;border:2px solid rgba(255,255,255,.75);border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
@@ -324,10 +373,11 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 #vs .big:focus{outline:0}
 @media(orientation:landscape) and (max-height:540px){
  header{padding-top:calc(10px + env(safe-area-inset-top,0px))}
- #hero{height:52vh;padding-bottom:8px}
+ #hero{height:46vh;padding-bottom:8px}
  #hero p{font-size:12px}#hero strong{font-size:14px}
  .dock{min-height:62px;padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
  .forge{min-height:46px;font-size:22px}
+ #fdSp{height:44px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
  .sheet{padding-top:calc(14px + env(safe-area-inset-top,0px))}
  #pv .in{max-width:960px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"card h" "card s" "card c" "card f" "card n" "a a";column-gap:28px;align-items:start}
@@ -356,15 +406,19 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 <header><h1>Token Forge<i>.</i><small>Beta</small><small id="myth"></small></h1><button class="link" id="openDk">Decks</button></header>
 <button id="flv" class="qt"><q></q><small></small></button>
 <div class="wrap">
- <div id="hero"><p><strong>Tippen und Token sagen</strong><span class="mq" aria-label="Beispiele"><span class="mqi" id="mqi"></span></span></p></div>
- <p class="lbl"><button class="fold" id="tFold" aria-expanded="true" aria-controls="today">Heute am Tisch<i></i></button><span id="tCount"></span></p>
+ <div id="hero"><p><strong>Tippen und Token sagen</strong><span class="mq" aria-label="Beispiele"><span class="mqi" id="mqi"></span></span></p><div id="fdSp" aria-hidden="true"></div></div>
+ <section id="cardV" hidden aria-live="polite"><img id="cvI" alt=""><h2 id="cvN"></h2><p class="lbl"><strong>Tokens dieser Karte</strong><span id="cvC"></span><button class="rs" type="button" id="cvX">Zurücksetzen</button></p><div class="grid" id="cvT"></div></section>
+ <p class="lbl" id="tLbl"><button class="fold" id="tFold" aria-expanded="true" aria-controls="today">Heute am Tisch<i></i></button><span id="tCount"></span></p>
  <div id="today"></div>
+ <div id="recW" hidden><p class="lbl"><strong>Zuletzt benutzt</strong><span id="recN"></span><button class="rs" type="button" id="recX">Leeren</button></p><div class="grid" id="rec"></div></div>
  <p class="lbl" id="msg"><strong>Beliebt</strong><span></span></p>
  <div class="grid" id="res"></div>
  <div id="moreW"><p class="lbl"><strong>Mehr Tokens</strong><span id="moreN"></span></p><div class="grid" id="more"></div><div id="moreEnd"></div></div>
 </div>
-<div class="dock" id="dock"><div id="sug" hidden role="listbox" aria-label="Vorschläge"></div><div class="dkL"><p id="dtxt"></p><div class="qW"><input id="q" placeholder="Token oder Karte suchen …" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Token oder Karte suchen"><button id="qX" type="button" aria-label="Suche zurücksetzen" hidden>×</button></div></div><button class="main forge" id="go" disabled>Forge<small>jetzt drucken</small></button></div>
+<div id="fd" hidden role="dialog" aria-modal="true" aria-labelledby="fdH"><div class="fdBox"><div class="fdHd"><strong id="fdH">Token-Finder</strong><button id="fdX" type="button" aria-label="Schließen">×</button></div><div class="fdC" id="fdC"></div><div id="fdS"></div><p class="fdN" id="fdN" aria-live="polite"></p><div class="fdR" id="fdR"></div></div></div>
+<div class="dock" id="dock"><div id="sug" hidden role="listbox" aria-label="Vorschläge"></div><div class="dkL"><p id="dtxt"></p><div class="qW"><input id="q" placeholder="Token oder Karte suchen …" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Token oder Karte suchen"><button id="qX" type="button" aria-label="Suche zurücksetzen" hidden>×</button></div></div><button class="main forge" id="go" disabled aria-label="Forge – jetzt drucken"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="13" y="13" width="17" height="4" rx="2" transform="rotate(45 13 13)"/><path d="M5 9l7-7 7 7-3 3-2-2-4 4 2 2-3 3z"/></svg></button></div>
 <button id="mic" aria-label="Token per Sprache wählen"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.6 14.6 4v7.4a2.6 2.6 0 0 1-5.2 0V4z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" d="M5.6 9.8v1.4a6.4 6.4 0 0 0 12.8 0V9.8M12 17.6v3.2M8.2 21.2h7.6"/><path fill="currentColor" d="M3.6 10.4 5.6 8l2 2.4zM16.4 10.4 18.4 8l2 2.4z"/></svg></button>
+<button id="fdB" type="button" aria-label="Token-Finder öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg><span>Token-Finder</span></button>
 <button id="camBtn" aria-label="Karte mit der Kamera erkennen"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button>
 <div id="heard" hidden></div>
 <div id="goldF" hidden></div>
@@ -455,7 +509,7 @@ let pref={},recent=[];
 try{const m=JSON.parse(localStorage.getItem("tf-pref")||"null");if(m){pref=m.pref||{};recent=m.recent||[]}}catch(e){}
 function remember(it,used){
  if(!it||!it.oid)return;const {el,...r}=it;pref[it.oid]=r;
- if(used)recent=[r,...recent.filter(x=>x.oid!==it.oid)].slice(0,8);
+ if(used)recent=[r,...recent.filter(x=>x.oid!==it.oid)].slice(0,12);
  try{localStorage.setItem("tf-pref",JSON.stringify({pref,recent}))}catch(e){}
 }
 const applyPref=it=>it&&it.oid&&pref[it.oid]?{...pref[it.oid]}:it;
@@ -488,17 +542,28 @@ function toItem(c){
 const proxyTag=it=>!it||!it.proxy?"":`<svg class="pxT" viewBox="0 0 600 42" aria-label="Proxy"><rect width="600" height="42" rx="6" fill="#111"/><text x="16" y="29" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="24" fill="#fff">PROXY</text><text x="118" y="28" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#ddd">${esc([it.artist?"Illus. "+it.artist:"",[it.set,it.cn].filter(Boolean).join(" "),"nicht zum Verkauf"].filter(Boolean).join(" · "))}</text></svg>`;
 const label=it=>it.name+(it.pt?" "+it.pt:"");
 
-// ---------- Scryfall ----------
+// ---------- Scryfall: eine Warteschlange für alle Anfragen ----------
+// Max. ~9 Anfragen/s (Scryfall-Regel), 2 gleichzeitig, bei Fehlern bis zu 3 Versuche.
+// "offline" erst nach mehreren Fehlschlägen in Folge, und nach 20 s wird es erneut versucht.
+const SF={pend:[],act:0,last:0,fails:0,t:0};
+function sf(url,opt,hi){return new Promise((ok,no)=>{const j={url,opt,ok,no,n:0};hi?SF.pend.unshift(j):SF.pend.push(j);sfPump()})}
+function sfPump(){
+ while(SF.act<2&&SF.pend.length){
+  const w=SF.last+110-Date.now();if(w>0){clearTimeout(SF.t);SF.t=setTimeout(sfPump,w);return}
+  const j=SF.pend.shift();SF.act++;SF.last=Date.now();
+  fetch(j.url,j.opt).then(async r=>{if(r.status===429||r.status>=500)throw r.status;const d=await r.json();SF.fails=0;offline=false;j.ok(d)})
+   .catch(e=>{if(++j.n<3)setTimeout(()=>{SF.pend.unshift(j);sfPump()},500*j.n);else{SF.fails++;if(SF.fails>=3||navigator.onLine===false){offline=true;clearTimeout(SF.rt);SF.rt=setTimeout(()=>{offline=false;SF.fails=0},20000)}j.no(e)}})
+   .finally(()=>{SF.act--;sfPump()});
+ }
+}
+addEventListener("online",()=>{offline=false;SF.fails=0});
+const API="https://api.scryfall.com";
 async function scryQ(q,unique="art"){
- const r=await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=released&dir=desc&unique=${unique}&include_extras=true`);
- return (await r.json()).data||[];
+ return (await sf(`${API}/cards/search?q=${encodeURIComponent(q)}&order=released&dir=desc&unique=${unique}&include_extras=true`)).data||[];
 }
 async function collection(ids){
  const out=[];
- for(let i=0;i<ids.length;i+=75){
-  const r=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:ids.slice(i,i+75)})});
-  out.push(...((await r.json()).data||[]));await sleep(110);
- }
+ for(let i=0;i<ids.length;i+=75)out.push(...((await sf(API+"/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:ids.slice(i,i+75)})})).data||[]));
  return out;
 }
 
@@ -580,7 +645,7 @@ async function openAp(it,fn){
 }
 function grid(items){$("res").innerHTML="";items.forEach(it=>$("res").append(tile(it)));mark()}
 function mark(){
- document.querySelectorAll("#res .tok,#today .tok,#more .tok").forEach(b=>{b.classList.remove("sel");b.querySelector("b").textContent=""});
+ document.querySelectorAll("#res .tok,#today .tok,#more .tok,#cvT .tok,#rec .tok").forEach(b=>{b.classList.remove("sel");b.querySelector("b").textContent=""});
  sel.forEach((s,k)=>{if(s.el&&s.el.isConnected){s.el.classList.add("sel");s.el.querySelector("b").textContent=k+1}});
  $("go").disabled=!sel.length;
  $("dtxt").textContent=!sel.length?"":sel.length===1?`${label(sel[0])} · 2×`:sel.map(label).join(" + ");
@@ -632,20 +697,29 @@ function fold(on){if(folded===on)return;folded=on;foldAt=Date.now();placeMic()}
 let inProbe=null;
 function insetL(){if(!inProbe){inProbe=document.createElement("div");inProbe.style.cssText="position:fixed;left:0;top:0;height:0;width:env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none";document.body.append(inProbe)}return inProbe.offsetWidth}
 function placeMic(){
- const m=$("mic"),cb=$("camBtn"),open=["pv","dk","vs","ap","cq","cam","dq","qz"].some(i=>!$(i).hidden);
- const typing=$("dock").classList.contains("typing");m.hidden=open||(typing&&folded);cb.hidden=open||folded;if(open)return;
+ const m=$("mic"),cb=$("camBtn"),open=["pv","dk","vs","ap","cq","cam","dq","qz","fd"].some(i=>!$(i).hidden);
+ const fb=$("fdB"),typing=$("dock").classList.contains("typing");m.hidden=open||(typing&&folded);cb.hidden=fb.hidden=open||(typing&&folded);if(open)return;
  const corner=folded;$("hero").classList.toggle("gone",corner);
  const r=$("hero").getBoundingClientRect();
  const mode=corner?"c":"h";
- if(mode!==micMode&&micMode){[m,cb].forEach(e=>{e.classList.add("anim");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("anim"),420)})}
+ if(mode!==micMode&&micMode){[m,cb,fb].forEach(e=>{e.classList.add("anim");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("anim"),420)})}
  micMode=mode;
  let x,y,s;const big=innerHeight<540&&innerWidth>innerHeight?.72:1;
- $("dock").classList.toggle("fold",corner);
+ $("dock").classList.toggle("fold",corner);$("dock").classList.toggle("hasq",!$("qX").hidden);
  if(corner){const g=$("go").getBoundingClientRect(),sl=insetL();s=.5;x=20+sl+28-56;y=g.top+g.height/2-56}
- else{const cap=$("hero").querySelector("p").offsetHeight+14;s=big;x=r.left+r.width/2-56;y=r.top+(r.height-cap)/2-56}
+ else{const cap=$("hero").querySelector("p").offsetHeight+$("fdSp").offsetHeight+14;s=big;x=r.left+r.width/2-56;y=r.top+(r.height-cap)/2-56}
  m.style.transform=`translate(${x}px,${y}px) scale(${s})`;
- const mcx=x+56,mcy=y+56,cx=corner?mcx+28+12+24:mcx+56*s+16+24,cy=corner?mcy:mcy+56*s-24;
- cb.style.transform=`translate(${cx-24}px,${cy-24}px) scale(${corner?.85:1})`;
+ cb.classList.toggle("ic",corner);fb.classList.toggle("ic",corner);
+ if(corner){
+  // Kamera und Finder sitzen rechts im Suchfeld (vor dem × , falls sichtbar)
+  const q=$("q").getBoundingClientRect(),cy=q.top+q.height/2,ir=q.right-5-(!$("qX").hidden?38:0);
+  fb.style.transform=`translate(${ir-36}px,${cy-18}px)`;
+  cb.style.transform=`translate(${q.left+5+18-24}px,${cy-24}px) scale(.75)`;
+ }else{
+  const mcx=x+56,mcy=y+56,cx=mcx+56*s+16+24,cy=mcy+56*s-24;
+  cb.style.transform=`translate(${cx-24}px,${cy-24}px) scale(1)`;
+  const sp=$("fdSp").getBoundingClientRect();fb.style.transform=`translate(${sp.left+sp.width/2-75}px,${sp.top+6}px)`;
+ }
 }
 let raf=0;addEventListener("scroll",()=>{
  const y=scrollY;
@@ -683,7 +757,7 @@ async function findOne(text){
   if(offline)throw 0;
   for(const q of queries(p)){const d=await scryQ(q,"prints");it=d.map(toItem).find(Boolean);if(it)break;await sleep(100)}
  }catch(e){
-  offline=true;
+  if(!offline)return null;
   it=fakeItem(p.types.map(cap).join(" "),0,p.cols.length?p.cols.map(c=>c.toUpperCase()):undefined,p.pt?p.pt.join("/"):undefined);
  }
  return it&&applyPref(it);
@@ -699,17 +773,16 @@ function countIn(oracle,tok){
 async function cardTokens(name){
  try{
   if(offline)throw 0;
-  const r=await fetch("https://api.scryfall.com/cards/named?fuzzy="+encodeURIComponent(name));
-  const c=await r.json();if(c.object==="error")return null;
+  const c=await sf(API+"/cards/named?fuzzy="+encodeURIComponent(name),null,true);if(c.object==="error")return null;
   const ids=[...new Set((c.all_parts||[]).filter(p=>p.component==="token").map(p=>p.id))];
   if(!ids.length)return {card:c.name,list:[]};
   const oracle=c.oracle_text||(c.card_faces||[]).map(f=>f.oracle_text).join("\n")||"";
   const toks=await collection(ids.map(id=>({id})));
   const seen=new Set(),list=[];
   toks.forEach(t=>{const it=toItem(t);if(it&&!seen.has(t.oracle_id)){seen.add(t.oracle_id);list.push({it:applyPref(it),n:countIn(oracle,t)})}});
-  return {card:c.name,list};
+  return {card:c.name,list,img:(c.image_uris||c.card_faces?.[0]?.image_uris||{}).normal||""};
  }catch(e){
-  offline=true;
+  if(!offline)return null;
   const k=Object.keys(demoCards).find(k=>k.includes(name.toLowerCase().trim())||name.toLowerCase().includes(k));
   if(!k)return null;
   return {card:k.replace(/\b\w/g,x=>x.toUpperCase()),list:demoCards[k].map(([n,c,col,pt])=>({it:applyPref(fakeItem(n,0,col?[col]:[],pt)),n:c}))};
@@ -773,8 +846,7 @@ async function deckPlan(d){
   const byId=Object.fromEntries(toks.map(t=>[t.id,t]));
   cards.forEach(c=>(c.all_parts||[]).filter(p=>p.component==="token").forEach(p=>{const t=byId[p.id];if(!t)return;const it=toItem(t);if(it)add(t.oracle_id,applyPref(it),amount(c,t),c.name)}));
  }catch(e){
-  offline=true;
-  d.cards.forEach(cn=>{const k=cn.toLowerCase();
+  if(offline)d.cards.forEach(cn=>{const k=cn.toLowerCase();
    if(demoCards[k])demoCards[k].forEach(([n,c,col,pt])=>{const it=applyPref(fakeItem(n,0,col?[col]:[],pt));add(it.oid,it,c||3,cn)});
    else(demoMap[k]||[]).forEach(n=>{const it=applyPref(fakeItem(n,1));add(it.oid,it,1,cn)})});
  }
@@ -852,10 +924,9 @@ async function deckTokens(d){
   const seen=new Set();res=[];
   toks.forEach(t=>{const it=toItem(t);const k=t.oracle_id||t.name;if(it&&!seen.has(k)){seen.add(k);res.push(it)}});
  }catch(e){
-  offline=true;
-  res=[...new Set(d.cards.flatMap(c=>demoMap[c.toLowerCase()]||[]))].map(n=>fakeItem(n,1));
+  res=!offline?[]:[...new Set(d.cards.flatMap(c=>demoMap[c.toLowerCase()]||[]))].map(n=>fakeItem(n,1));
  }
- if(!offline||!res.length){dtok[d.id]={k:dKey(d),items:res.map(({el,...r})=>r)};Object.keys(dtok).forEach(k=>{if(!decks.some(x=>x.id===k))delete dtok[k]});try{localStorage.setItem("tf-dtok",JSON.stringify(dtok))}catch(e){}}
+ if(!offline&&res.length){dtok[d.id]={k:dKey(d),items:res.map(({el,...r})=>r)};Object.keys(dtok).forEach(k=>{if(!decks.some(x=>x.id===k))delete dtok[k]});try{localStorage.setItem("tf-dtok",JSON.stringify(dtok))}catch(e){}}
  return tokenCache[d.id]=res;
 }
 // Deck per Link auf ein anderes Gerät bringen (ohne Login)
@@ -923,30 +994,44 @@ $("df").addEventListener("submit",e=>{
 // ---------- Start & Suche ----------
 function withPrefs(items){
  const seen=new Set(),out=[];
- [...recent,...items].forEach(i=>{const it=applyPref(i);if(!seen.has(it.oid||it.name)){seen.add(it.oid||it.name);out.push({...it})}});
+ items.forEach(i=>{const it=applyPref(i);if(!seen.has(it.oid||it.name)){seen.add(it.oid||it.name);out.push({...it})}});
  return out;
 }
+// Zuletzt benutzt: die zuletzt gedruckten Tokens (max. 12), löschbar
+function renderRecent(){
+ const W=$("recW"),G=$("rec");G.innerHTML="";
+ W.hidden=!recent.length;recent.forEach(r=>G.append(tile(applyPref({...r}))));
+ $("recN").textContent=recent.length+" Token"+(recent.length>1?"s":"");$("recX").textContent="Leeren";delete $("recX").dataset.c;mark();
+}
+$("recX").onclick=()=>{const b=$("recX");
+ if(!b.dataset.c){b.dataset.c=1;b.textContent="Wirklich leeren?";clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.c;b.textContent="Leeren"},3500);return}
+ recent=[];try{localStorage.setItem("tf-pref",JSON.stringify({pref,recent}))}catch(e){}renderRecent()};
 async function start(){
- $("msg").innerHTML="<strong>Beliebt</strong><span></span>";$("moreW").hidden=false;setTimeout(feedMore,50);
+ renderRecent();
+ $("msg").innerHTML="<strong>Beliebt</strong><span></span>";$("moreW").hidden=false;setTimeout(feedMore,900);
  try{const c=JSON.parse(localStorage.getItem("tf-favs2")||"null");if(c&&Date.now()-c.t<864e5&&c.items.length){grid(withPrefs(c.items));return}}catch(e){}
  try{
-  const out=[];
-  for(const n of favs){const d=await scryQ(`t:token (t:"${n}" or name:"${n}")`);const it=d.map(toItem).find(Boolean);if(it){out.push(it);grid(withPrefs(out))}await sleep(110)}
+  const d=await scryQ(`t:token (${favs.map(n=>`!"${n}"`).join(" or ")})`,"cards"),by={};
+  d.forEach(c=>{const it=toItem(c);if(it&&!by[c.name.toLowerCase()])by[c.name.toLowerCase()]=it});
+  for(const n of favs)if(!by[n.toLowerCase()]){const x=(await scryQ(`t:token !"${n}"`)).map(toItem).find(Boolean);if(x)by[n.toLowerCase()]=x}
+  const out=favs.map(n=>by[n.toLowerCase()]).filter(Boolean);if(!out.length)throw 0;
+  grid(withPrefs(out));
   try{localStorage.setItem("tf-favs2",JSON.stringify({t:Date.now(),items:out.map(({el,...r})=>r)}))}catch(e){}
- }catch(e){offline=true;grid(withPrefs(favs.map(n=>fakeItem(n))));$("msg").lastChild.textContent="Vorschau mit Platzhaltern"}
+ }catch(e){grid(withPrefs(favs.map(n=>fakeItem(n))));$("msg").lastChild.textContent="Vorschau mit Platzhaltern";
+  clearTimeout(start._r);start._r=setTimeout(()=>{if(!$("moreW").hidden&&/Platzhalter/.test($("msg").textContent)){try{localStorage.removeItem("tf-favs2")}catch(e){}start()}},15000)}
 }
 // Karten (keine Tokens) zum Suchbegriff finden und ihre Tokens holen
 async function cardGroups(t,wide){
  const tl=t.toLowerCase(),out=[];let cards=[];
- try{const c=await (await fetch("https://api.scryfall.com/cards/named?fuzzy="+encodeURIComponent(t))).json();
+ try{const c=await sf(API+"/cards/named?fuzzy="+encodeURIComponent(t),null,true);
   if(c.object!=="error"&&!/token|emblem/i.test(c.type_line||"")&&(wide||c.name.toLowerCase().includes(tl)))cards=[c]}catch(e){}
- if(!cards.length&&wide){try{await sleep(100);const j=await (await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(t+" -t:token -t:emblem game:paper")}&order=edhrec&unique=cards`)).json();
+ if(!cards.length&&wide){try{const j=await sf(`${API}/cards/search?q=${encodeURIComponent(t+" -t:token -t:emblem game:paper")}&order=edhrec&unique=cards`,null,true);
   cards=(j.data||[]).filter(c=>(c.all_parts||[]).some(x=>x.component==="token")).slice(0,4)}catch(e){}}
  for(const c of cards){
   const ids=[...new Set((c.all_parts||[]).filter(x=>x.component==="token").map(x=>x.id))];if(!ids.length)continue;
-  await sleep(100);const toks=await collection(ids.map(id=>({id})));
+  const toks=await collection(ids.map(id=>({id})));
   const seen=new Set(),items=[];toks.forEach(x=>{const it=toItem(x);if(it&&!seen.has(x.oracle_id)){seen.add(x.oracle_id);items.push(applyPref(it))}});
-  if(items.length)out.push({card:c.name,items});
+  if(items.length)out.push({card:c.name,items,img:(c.image_uris||c.card_faces?.[0]?.image_uris||{}).normal||""});
  }
  return out;
 }
@@ -964,10 +1049,10 @@ function setMsg(title,info){
  const b=document.createElement("button");b.className="rs";b.type="button";b.textContent="Zurücksetzen";b.onclick=resetSearch;m.append(b);
 }
 function toResults(){const y=$("msg").getBoundingClientRect().top+scrollY-(document.body.classList.contains("mythic")?70:20);if(y>scrollY+40||y<scrollY)scrollTo({top:Math.max(0,y),behavior:"smooth"})}
-function resetSearch(){searchId++;sugId++;$("q").value="";$("qX").hidden=true;hideSug();start();scrollTo({top:0,behavior:"smooth"})}
+function resetSearch(){searchId++;sugId++;$("q").value="";$("qX").hidden=true;hideSug();closeCV();placeMic();start();scrollTo({top:0,behavior:"smooth"})}
 async function search(t){
  t=t.trim();if(!t){resetSearch();return}
- const p=parseVoice(t),id=++searchId;$("moreW").hidden=true;$("qX").hidden=false;hideSug();
+ const p=parseVoice(t),id=++searchId;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("qX").hidden=false;hideSug();placeMic();
  setMsg(t,"sucht …");toResults();
  try{
   if(offline)throw 0;
@@ -976,11 +1061,14 @@ async function search(t){
   if(id!==searchId)return;
   const groups=await cardGroups(t,!items.length);
   if(id!==searchId)return;
+  if(!items.length&&groups.length===1){openCV({name:groups[0].card,img:groups[0].img||"",items:groups[0].items});toCard();return}
   const n=groups.reduce((a,g)=>a+g.items.length,0);
   $("msg").children[1].textContent=groups.length?`${n} Token${n>1?"s":""} von ${groups.length>1?groups.length+" Karten":"der Karte"}${items.length?` · ${items.length} weitere`:""}`:items.length?`${items.length} Varianten, neueste zuerst`:"nichts gefunden";
   gridGroups(groups,items);
  }catch(e){
-  offline=true;const r=await cardTokens(t);
+  if(id!==searchId)return;
+  if(!offline){$("msg").children[1].textContent="Verbindung hakt – bitte nochmal suchen";$("res").innerHTML="";return}
+  const r=await cardTokens(t);
   if(r&&r.list.length){$("msg").children[1].textContent="Platzhalter";gridGroups([{card:r.card,items:r.list.map(x=>x.it)}],[]);return}
   const nm=(p.types.map(cap).join(" ")||t);
   $("msg").children[1].textContent="Platzhalter, neueste zuerst";
@@ -997,14 +1085,14 @@ async function feedMore(){
    if(offline)throw 0;
    if(feed.n&&!feed.next){feed.done=true;return}
    const url=feed.next||`https://api.scryfall.com/cards/search?q=${encodeURIComponent("t:token -t:emblem -t:card game:paper")}&unique=cards&order=released&dir=desc`;
-   const j=await (await fetch(url)).json();if(j.object==="error")throw 0;
+   const j=await sf(url);if(j.object==="error")throw 0;
    feed.next=j.has_more?j.next_page:null;
    feed.buf=(j.data||[]).map(toItem).filter(it=>it&&!feed.seen.has(it.oid));
   }
   const chunk=feed.buf.splice(0,18);
   chunk.forEach(it=>{feed.seen.add(it.oid);$("more").append(tile(applyPref(it)))});
  }catch(e){
-  offline=true;
+  if(!offline){clearTimeout(feed.rt);feed.rt=setTimeout(feedMore,6000);return}
   if(feed.fi>=moreNames.length*3){feed.done=true;return}
   for(let i=0;i<18;i++,feed.fi++)$("more").append(tile(fakeItem(moreNames[feed.fi%moreNames.length],1+(feed.fi/moreNames.length|0))));
  }finally{feed.busy=false}
@@ -1015,11 +1103,73 @@ async function feedMore(){
 }
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))feedMore()},{rootMargin:"0px 0px 700px 0px"}).observe($("moreEnd"));
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("q").blur();search($("q").value)}else if(e.key==="Escape")hideSug()});
+// ---------- Token-Finder: Stärke → Farbe → Kreaturentyp ----------
+const FD={pt:null,col:null,typ:null,cards:[],cache:{},load:0};
+const PTS=["1/1","2/2","3/3","4/4","5/5","0/1","1/2","2/1","3/1","1/3","6/6"];
+const MANA={W:"#f4ecd2",U:"#3d7fc6",B:"#3b3330",R:"#d2502f",G:"#3f8a4f"},MN={W:"Weiß",U:"Blau",B:"Schwarz",R:"Rot",G:"Grün",C:"Farblos"};
+const PAIRS=["WU","UB","BR","RG","GW","WB","UR","BG","RW","GU"];
+const subOf=c=>((c.type_line||c.card_faces?.[0]?.type_line||"").split("—")[1]||"").trim().split(/\s+/).filter(Boolean);
+const colKey=c=>[...(c.colors||c.card_faces?.[0]?.colors||[])].sort((a,b)=>"WUBRG".indexOf(a)-"WUBRG".indexOf(b)).join("");
+const sameCol=(k,f)=>f==="C"?k==="":f==="3"?k.length>=3:f.length===1?k===f:[...f].sort().join("")===[...k].sort().join("");
+function fdList(){return FD.cards.filter(c=>(!FD.col||sameCol(colKey(c),FD.col))&&(!FD.typ||subOf(c).includes(FD.typ)))}
+function openFd(){$("fd").hidden=false;placeMic();fdDraw();setTimeout(()=>$("fdX").focus(),50)}
+function closeFd(){$("fd").hidden=true;placeMic()}
+$("fdB").onclick=openFd;$("fdX").onclick=closeFd;
+$("fd").addEventListener("click",e=>{if(e.target.id==="fd")closeFd()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fd").hidden)closeFd()});
+const pipBg=f=>f==="C"?"#b9b4ab":f==="3"?"conic-gradient(#f4ecd2 0 33%,#3d7fc6 0 66%,#d2502f 0)":f.length===1?MANA[f]:`linear-gradient(135deg,${MANA[f[0]]} 50%,${MANA[f[1]]} 50%)`;
+function fdBtn(box,html,fn,dis,label){const b=document.createElement("button");b.type="button";b.innerHTML=html;b.disabled=!!dis;if(label)b.setAttribute("aria-label",label);b.onclick=fn;box.append(b);return b}
+function fdDraw(){
+ const C=$("fdC"),S=$("fdS");C.innerHTML="";S.innerHTML="";
+ const crumb=(t,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=t+"  ×";b.setAttribute("aria-label",t+" ändern");b.onclick=fn;C.append(b)};
+ if(FD.pt)crumb(FD.pt,()=>{FD.pt=FD.col=FD.typ=null;FD.cards=[];fdDraw()});
+ if(FD.col)crumb(FD.col==="3"?"3+ Farben":FD.col.length===1?MN[FD.col]:FD.col.split("").map(x=>MN[x]).join("/"),()=>{FD.col=FD.typ=null;fdDraw()});
+ if(FD.typ)crumb(FD.typ,()=>{FD.typ=null;fdDraw()});
+ const T=t=>{const p=document.createElement("p");p.className="fdT";p.textContent=t;S.append(p)};
+ const G=cls=>{const g=document.createElement("div");g.className="fdG "+(cls||"");S.append(g);return g};
+ const list=fdList();
+ if(!FD.pt){
+  T("Welche Stärke hat der Token?");const g=G();PTS.forEach(x=>fdBtn(g,esc(x),()=>fdPick(x)));
+  const cu=fdBtn(g,"?/?",()=>{cu.replaceWith(f)},false,"Eigene Stärke eingeben");
+  const f=document.createElement("form");f.className="fdCu";f.innerHTML='<input inputmode="text" maxlength="2" aria-label="Stärke" placeholder="X"><span>/</span><input inputmode="text" maxlength="2" aria-label="Widerstand" placeholder="X"><button type="submit">OK</button>';
+  setTimeout(()=>f.querySelector("input")?.focus(),30);f.onsubmit=e=>{e.preventDefault();const [a,b]=[...f.querySelectorAll("input")].map(i=>i.value.trim().toUpperCase().replace(/^X$/,"*"));if(/^(\d{1,2}|\*)$/.test(a)&&/^(\d{1,2}|\*)$/.test(b))fdPick(a+"/"+b);else f.querySelector("input").focus()};
+  setTimeout(()=>{},0);
+ }
+ else if(!FD.col){
+  T("Welche Farbe?");const n=k=>FD.cards.filter(c=>sameCol(colKey(c),k)).length,ld=FD.load>0;
+  const cb=(g,k,lab,name)=>{const c=n(k),b=fdBtn(g,`<span class="pip" style="background:${pipBg(k)}"></span><em>${esc(lab)}</em>${ld?"":`<small>${c}</small>`}`,()=>{FD.col=k;fdDraw()},false,name+(ld?"":`, ${c} Tokens`));b.classList.add("cb");if(!ld&&!c)b.classList.add("zero")};
+  const g=G("col");["W","U","B","R","G","C"].forEach(k=>cb(g,k,MN[k],MN[k]));
+  T("Zweifarbig");const g2=G("pair");PAIRS.forEach(k=>cb(g2,k,k.split("").join("/"),k.split("").map(x=>MN[x]).join("/")));
+  const g3=G("pair");cb(g3,"3","Drei oder mehr Farben","Drei oder mehr Farben");g3.lastChild.classList.add("fdW");
+ }
+ else if(!FD.typ){
+  const cnt={};list.forEach(c=>new Set(subOf(c)).forEach(t=>cnt[t]=(cnt[t]||0)+1));
+  const ts=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(ts.length){T("Welcher Kreaturentyp?");const g=G("typ");ts.forEach(([t,n])=>fdBtn(g,`<span>${esc(t)}</span><small>${n}</small>`,()=>{FD.typ=t;fdDraw()}))}
+ }
+ const N=$("fdN"),Rr=$("fdR");Rr.innerHTML="";
+ if(!FD.pt){N.textContent="";return}
+ N.textContent=(FD.load?"lädt … ":"")+(list.length?`${list.length} Token${list.length>1?"s":""}`:FD.load?"":"Keine passenden Tokens")+(list.length&&!FD.typ?" · antippen zum Auswählen":"");
+ list.slice(0,FD.typ?120:36).forEach(c=>{const it=toItem(c);if(!it)return;const b=document.createElement("button");b.type="button";
+  const im=document.createElement("img");im.src=it.thumb;im.alt="";im.loading="lazy";const t=document.createElement("span");t.textContent=label(it);b.append(im,t);
+  b.onclick=()=>{closeFd();pick(applyPref(it))};Rr.append(b)});
+}
+async function fdPick(pt){
+ FD.pt=pt;FD.col=FD.typ=null;
+ if(FD.cache[pt]){FD.cards=FD.cache[pt];fdDraw();return}
+ FD.cards=[];const id=++FD.load;fdDraw();
+ if(offline){FD.cards=moreNames.map((n,i)=>({name:n,type_line:"Token Creature — "+n,colors:[["W"],["U"],["B"],["R"],["G"],[],["W","U"],["B","R"],["R","G","W"],["G","W"]][i%10],power:pt.split("/")[0],toughness:pt.split("/")[1],image_uris:{normal:fakeItem(n,1,undefined,pt).thumb,png:fakeItem(n,1,undefined,pt).src},oracle_id:"f"+i}));FD.load=0;fdDraw();return}
+ const [p,t]=pt.split("/");
+ let url=`${API}/cards/search?q=${encodeURIComponent(`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
+ try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all;fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
+ if(FD.load!==id)return;FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
+}
+
 // ---------- Live-Vorschläge: Karte antippen → ihre Tokens ----------
 let sugT=0,sugId=0;
 function hideSug(){$("sug").hidden=true;$("sug").innerHTML=""}
 $("q").addEventListener("input",()=>{
- const v=$("q").value.trim();$("qX").hidden=!v&&$("moreW").hidden===false;clearTimeout(sugT);
+ const v=$("q").value.trim();if(!v&&(cvOn||$("moreW").hidden)){resetSearch();return}$("qX").hidden=!v&&$("moreW").hidden===false;placeMic();clearTimeout(sugT);
  if(v.length<2){hideSug();return}
  sugT=setTimeout(()=>suggest(v),200);
 });
@@ -1030,8 +1180,8 @@ $("qX").addEventListener("pointerdown",e=>e.preventDefault());
 $("qX").onclick=()=>{$("q").blur();resetSearch()};
 async function suggest(v){
  const id=++sugId;let names=[];
- try{if(offline)throw 0;const j=await (await fetch("https://api.scryfall.com/cards/autocomplete?q="+encodeURIComponent(v))).json();names=(j.data||[]).slice(0,8)}
- catch(e){offline=true;const l=v.toLowerCase();names=Object.keys(demoCards).filter(k=>k.includes(l)).map(k=>k.replace(/\b\w/g,x=>x.toUpperCase()))}
+ try{if(offline)throw 0;const j=await sf(API+"/cards/autocomplete?q="+encodeURIComponent(v),null,true);names=(j.data||[]).slice(0,8)}
+ catch(e){const l=v.toLowerCase();names=!offline?[]:Object.keys(demoCards).filter(k=>k.includes(l)).map(k=>k.replace(/\b\w/g,x=>x.toUpperCase()))}
  if(id!==sugId||$("q").value.trim()!==v||document.activeElement!==$("q"))return;
  const S=$("sug");S.innerHTML="";
  const row=(t,sm,cls,fn)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","option");if(cls)b.className=cls;const sp=document.createElement("span");sp.textContent=t;b.append(sp);if(sm){const x=document.createElement("small");x.textContent=sm;b.append(x)}b.onclick=fn;S.append(b)};
@@ -1040,16 +1190,30 @@ async function suggest(v){
   names.forEach(n=>row(n,"Tokens","",()=>{$("q").value=n;$("q").blur();showCardTokens(n)}))}
  S.hidden=false;
 }
+// Kartenansicht: Karte groß oben, ihre Tokens darunter, danach die normale Startseite
+let cvOn=false;
+function openCV(o){
+ cvOn=true;$("cardV").hidden=false;$("tLbl").hidden=true;$("today").hidden=true;
+ const im=$("cvI");if(o.img){im.src=o.img;im.alt=o.name;im.hidden=false}else if(o.img===""){im.src=offline?fakeItem(o.name,0).thumb:"";im.hidden=!offline}
+ $("cvN").textContent=o.name;
+ const T=$("cvT");T.innerHTML="";
+ if(o.items){(o.items.length?o.items:[]).forEach(it=>T.append(tile(it)));$("cvC").textContent=o.items.length?`${o.items.length} Token${o.items.length>1?"s":""}`:"erzeugt keine Tokens";if(!o.items.length)T.innerHTML='<p class="empty gh">Diese Karte erzeugt keine Tokens.</p>'}
+ else $("cvC").textContent="lädt …";
+ mark();
+ if($("moreW").hidden||!/^Beliebt/.test($("msg").textContent))start();
+}
+function closeCV(){if(!cvOn)return;cvOn=false;$("cardV").hidden=true;$("cvT").innerHTML="";$("tLbl").hidden=false;$("today").hidden=!todayOpen}
+function toCard(){const y=$("cardV").getBoundingClientRect().top+scrollY-(document.body.classList.contains("mythic")?70:16);scrollTo({top:Math.max(0,y),behavior:"smooth"})}
 async function showCardTokens(name){
- const id=++searchId;$("moreW").hidden=true;$("qX").hidden=false;hideSug();
- setMsg(name,"sucht Tokens …");toResults();
+ const id=++searchId;$("qX").hidden=false;hideSug();placeMic();
+ openCV({name});toCard();
  const r=await cardTokens(name);
  if(id!==searchId)return;
- if(!r){$("msg").children[1].textContent="Karte nicht gefunden";$("res").innerHTML="";return}
- if(!r.list.length){setMsg(r.card,"");$("res").innerHTML='<p class="empty gh">Diese Karte erzeugt keine Tokens.</p>';return}
- setMsg(r.card,`${r.list.length} Token${r.list.length>1?"s":""} auf dieser Karte`);
- gridGroups([{card:r.card,items:r.list.map(x=>x.it)}],[]);
+ if(!r){$("cvC").textContent="Karte nicht gefunden";return}
+ openCV({name:r.card,img:r.img||"",items:r.list.map(x=>x.it)});
 }
+$("cvX").onclick=()=>resetSearch();
+$("dock").addEventListener("transitionend",e=>{if(e.target.id==="dock")placeMic()});
 // Dock bleibt über der Tastatur
 if(window.visualViewport){const vv=visualViewport,f=()=>{const k=Math.max(0,innerHeight-vv.height-vv.offsetTop);$("dock").style.transform=k>40?`translateY(${-k}px)`:"";placeMic()};vv.addEventListener("resize",f);vv.addEventListener("scroll",f)}
 
@@ -1117,7 +1281,7 @@ $("ap").addEventListener("click",e=>{if(!e.target.closest(".tok"))closeAp()});
  $("ap").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>4)closeAp()},{passive:true});
  addEventListener("keydown",e=>{if(e.key==="Escape")closeAp()});
 }
-$("back").onclick=()=>{$("pv").hidden=true;replacing=null;if(sel.length){folded=true;foldAt=Date.now()}mark()};
+$("back").onclick=()=>{$("pv").hidden=true;replacing=null;const keep=new Set(sheets.flat().filter(Boolean).map(x=>x.oid+"|"+x.src));sel=sel.filter(x=>keep.has(x.oid+"|"+x.src));if(sel.length){folded=true;foldAt=Date.now()}mark()};
 $("go").onclick=openPv;
 let warnOk=0;
 // ---------- Schmiede-Animation beim Drucken ----------
@@ -1171,7 +1335,7 @@ $("doPrint").onclick=()=>{
  const w=paperWarn(sheets.length);
  if(w.length&&warnOk!==sheets.length){warnOk=sheets.length;$("printed").textContent=w[0]+" Nochmal auf Forge tippen zum Drucken.";$("doPrint").querySelector("small").textContent="trotzdem drucken";return}
  warnOk=0;
- sheets.flat().reverse().forEach(x=>remember(x,true));
+ sheets.flat().reverse().forEach(x=>remember(x,true));renderRecent();
  $("print").innerHTML=sheets.map(([a,b])=>`<div class="pg">${[a,b].map(x=>`<div class="pc"><img src="${esc(x.src)}">${proxyTag(x)}</div>`).join("")}</div>`).join("");
  $("printed").textContent="Im Druckdialog: Selphy, Postkarte, „ohne Rand“ aus.";
  forgeFx(slots.map((x,i)=>x||slots[1-i]),sheets.length).then(()=>setTimeout(()=>{try{window.print()}catch(e){}},120));
@@ -1183,12 +1347,28 @@ $("doPrint").onclick=()=>{
  $("mqi").append(set(),set());$("mqi").lastChild.setAttribute("aria-hidden","true");}
 
 // ---------- Flavor-Zitat ----------
-// Zufälliges Flavor-Zitat mit Sprecher („… — Name“)
-async function randomFlavor(){
- if(offline)return null;
- const qs=['ft:/—/ game:paper','ft:"—"'];
- for(let i=0;i<8;i++){try{const d=await (await fetch("https://api.scryfall.com/cards/random?q="+encodeURIComponent(qs[i<5?0:1]))).json();const q=parseQuote(d);if(q&&q.quote.length<180)return q}catch(e){offline=true;return null}await sleep(120)}
+// ---------- Zitat-Vorrat (wird im Hintergrund gefüllt und gespeichert) ----------
+// easy = berühmte Sprecher (Quiz-Start), hard = alle Zitate mit Sprecher (Quiz ab Runde 2, Startseite)
+let QP={easy:[],hard:[]};try{const o=JSON.parse(localStorage.getItem("tf-qpool")||"null");if(o&&Array.isArray(o.easy))QP=o}catch(e){}
+const qpSave=()=>{try{localStorage.setItem("tf-qpool",JSON.stringify(QP))}catch(e){}};
+const qpSeen=new Set();
+async function qpFetch(kind){
+ const q=kind==="easy"?fameRx+" game:paper":"ft:/—/ game:paper";
+ for(let i=0;i<5;i++){const c=await sf(API+"/cards/random?q="+encodeURIComponent(q));const x=parseQuote(c);if(x&&x.quote.length<180&&!qpSeen.has(x.quote)){qpSeen.add(x.quote);return x}}
  return null;
+}
+let qpBusy=false;
+async function qpFill(){
+ if(qpBusy||offline)return;qpBusy=true;
+ try{for(const k of ["easy","hard","easy","hard"]){while(QP[k].length<(k==="easy"?10:14)){const x=await qpFetch(k);if(!x)break;QP[k].push(x);qpSave()}}}catch(e){}
+ qpBusy=false;
+}
+function qpTake(kind){const x=QP[kind].shift()||QP[kind==="easy"?"hard":"easy"].shift();if(x){qpSeen.add(x.quote);qpSave();setTimeout(qpFill,1500)}return x||null}
+setTimeout(qpFill,2500);
+async function randomFlavor(){
+ const x=qpTake("hard");if(x)return x;
+ if(offline)return null;
+ try{return await qpFetch("hard")}catch(e){return null}
 }
 // Easter Egg: Zitat 4 Sekunden halten = Quiz „Wer hat’s gesagt?“ (Balken erst ab Sekunde 3)
 function bindQuote(b){
@@ -1348,14 +1528,9 @@ function parseQuote(c){
  return {quote,speaker,card:c.name};
 }
 async function fetchQ(hard){
- if(offline){const d=demoQ[qz.i++%demoQ.length];return {quote:d[0],speaker:d[1],card:"Vorschau",demo:true}}
- const qs=hard?['ft:/—/ game:paper','ft:"—"']:[fameRx+" game:paper",'ft:/—/ game:paper'];
- for(let i=0;i<8;i++){
-  try{const r=await fetch("https://api.scryfall.com/cards/random?q="+encodeURIComponent(qs[i<5?0:1]));const c=await r.json();const q=parseQuote(c);if(q)return q}
-  catch(e){offline=true;return fetchQ(hard)}
-  await sleep(120);
- }
- return null;
+ const k=hard?"hard":"easy",x=qpTake(k);if(x)return x;
+ if(!offline)try{const y=await qpFetch(k);if(y)return y}catch(e){}
+ const d=demoQ[qz.i++%demoQ.length];return {quote:d[0],speaker:d[1],card:"Vorschau",demo:true};
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function showQ(q){
@@ -1460,8 +1635,8 @@ function prepEpic(){
  epicP=(async()=>{
   if(offline)throw 0;
   const [n,set]=icons[Math.random()*icons.length|0],u="https://api.scryfall.com/cards/named?exact="+encodeURIComponent(n);
-  let c=await (await fetch(u+"&set="+set)).json();
-  if(c.object==="error")c=await (await fetch(u)).json();
+  let c=await sf(u+"&set="+set);
+  if(c.object==="error")c=await sf(u);
   const iu=c.image_uris||c.card_faces?.[0]?.image_uris;if(!iu?.art_crop)throw 0;
   const im=await loadImg(iu.art_crop);
   return {src:iu.art_crop,w:im.naturalWidth,h:im.naturalHeight,name:c.name,artist:c.artist||""};
@@ -1577,7 +1752,7 @@ async function identify(t){
  const typey=ws.length<=3&&ws.some(w=>typeWords.has(stem(w)));
  if(typey){const it=await findOne(t);if(it)return {kind:"token",it}}
  try{
-  const r=await fetch("https://api.scryfall.com/cards/named?fuzzy="+encodeURIComponent(t));const c=await r.json();
+  const c=await sf(API+"/cards/named?fuzzy="+encodeURIComponent(t),null,true);
   if(c.object==="error")return null;
   const it=toItem(c);if(!it)return null;
   if(/token/i.test(c.type_line||"")||c.layout==="token")return {kind:"token",it:applyPref(it)};
@@ -1627,6 +1802,8 @@ async function artMatch(it,snap,prog){
 }
 let hitId=0;
 function showHit(h){
+ // Karte, die Tokens erzeugt: direkt in die Kartenansicht (wie bei der Suche)
+ if(h.kind==="card"&&h.hasToks&&replacing===null){closeCam();$("q").value=h.name;$("qX").hidden=false;showCardTokens(h.name);return}
  const id=++hitId;let cur=h.it;
  $("camR").hidden=false;$("camI").src=h.it.thumb;$("camN").textContent=label(h.it);$("camA").innerHTML="";
  $("camD").textContent=h.kind==="token"?"Token erkannt":h.hasToks?"Karte erkannt · erzeugt Tokens":"Karte erkannt · erzeugt keine Tokens";
