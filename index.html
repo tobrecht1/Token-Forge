@@ -30,7 +30,7 @@ h1 small{font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:0;text-
 #back{color:var(--acc);border:1px solid var(--acc);min-height:50px;padding:0 22px;font:600 16px Inter,sans-serif}
 #back:hover{background:rgba(255,74,28,.1)}
 .mq{display:block;overflow:hidden;margin-top:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-.mqi{display:inline-flex;white-space:nowrap;animation:mq 32s linear infinite;font-size:20px;color:#8d877d}
+.mqi{display:inline-flex;white-space:nowrap;animation:mq 36s linear infinite;font-size:15px;color:#6f6a62}
 .mqi>span{display:inline-flex;gap:2em;padding-right:2em}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.mqi{animation:none;white-space:normal;display:block}.mqi>span+span{display:none}.mqi>span{flex-wrap:wrap;justify-content:center;gap:.2em 1em;padding:0}}
@@ -180,6 +180,12 @@ button{font-family:inherit;cursor:pointer}
 #dym{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 14px;color:var(--mute);font-size:13px}
 #dym[hidden]{display:none}
 #dym button{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--acc);background:none;color:var(--ink);font:500 14px Inter,sans-serif}
+.tok,.tok *,#ap,#ap *,.pslot,.pslot *,#res,#today,#more,#rec,#cvT{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none}
+/* Große Vorschau beim Gedrückthalten */
+#zoom{position:fixed;inset:0;z-index:12;pointer-events:none;background:rgba(6,6,5,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .22s}
+#zoom.on{opacity:1}
+#zoom img{position:fixed;border-radius:4.75%/3.4%;box-shadow:0 30px 80px -20px #000;transform-origin:0 0;will-change:transform}
 .moreB{grid-column:1/-1;min-height:44px;border-radius:22px;border:1px solid #3a3836;background:none;color:var(--ink);font:500 14px Inter,sans-serif}
 #cardV{margin:4px 0 30px}
 #cardV .lbl span{white-space:nowrap;flex:1;text-align:right}
@@ -666,12 +672,43 @@ function hold(el,fn){
  el.addEventListener("click",e=>{if(fired){e.preventDefault();e.stopImmediatePropagation();fired=false}},true);
  el.addEventListener("contextmenu",e=>e.preventDefault());
 }
+// Gedrückt halten: Karte groß ansehen, loslassen: wieder klein
+let zoomEl=null;
+function zoomOpen(el,it){
+ zoomClose(true);window.getSelection?.().removeAllRanges();
+ const src=el.querySelector("img"),r=src.getBoundingClientRect();
+ const W=Math.min(innerWidth*.88,innerHeight*.8*63/88,520),H=W*88/63,L=(innerWidth-W)/2,T=(innerHeight-H)/2;
+ const z=document.createElement("div");z.id="zoom";const im=document.createElement("img");im.alt=label(it);im.src=it.thumb;
+ Object.assign(im.style,{left:L+"px",top:T+"px",width:W+"px",height:H+"px"});z.append(im);document.body.append(z);
+ if(it.src&&it.src!==it.thumb){const hi=new Image();hi.onload=()=>{if(zoomEl===z)im.src=it.src};hi.src=it.src}
+ const sx=r.width/W,dx=r.left-L,dy=r.top-T;
+ requestAnimationFrame(()=>z.classList.add("on"));
+ im.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx})`},{transform:"none"}],{duration:still.matches?0:260,easing:"cubic-bezier(.2,.8,.2,1)"});
+ zoomEl=z;z._from=()=>{const r2=src.getBoundingClientRect();return `translate(${r2.left-L}px,${r2.top-T}px) scale(${r2.width/W})`};
+}
+function zoomClose(now){
+ const z=zoomEl;if(!z)return;zoomEl=null;
+ if(now||still.matches){z.remove();return}
+ z.classList.remove("on");
+ const im=z.querySelector("img");im.animate([{transform:"none"},{transform:z._from()}],{duration:200,easing:"cubic-bezier(.4,0,.8,.6)",fill:"forwards"}).onfinish=()=>z.remove();
+}
+function holdZoom(el,it){
+ let t=null,on=false,x0=0,y0=0;
+ const cancel=()=>{clearTimeout(t);t=null;el.classList.remove("press")};
+ const end=()=>{cancel();if(on){zoomClose();setTimeout(()=>on=false,350)}};
+ el.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;el.classList.add("press");t=setTimeout(()=>{t=null;on=true;el.classList.remove("press");navigator.vibrate?.(10);zoomOpen(el,it)},380)});
+ el.addEventListener("pointermove",e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)cancel()});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,end));
+ addEventListener("pointerup",()=>{if(on)end()});addEventListener("pointercancel",()=>{if(on)end()});
+ el.addEventListener("click",e=>{if(on){e.preventDefault();e.stopImmediatePropagation()}},true);
+ el.addEventListener("contextmenu",e=>e.preventDefault());
+}
 function tile(it,onPick){
  const b=document.createElement("button");b.className="tok";b.style.setProperty("--c",colorOf(it));
  const i=document.createElement("img");i.src=it.thumb;i.alt=label(it);i.loading="lazy";
  const n=document.createElement("b");const s=document.createElement("span");s.textContent=label(it);
  b.append(i,n,s);b.onclick=()=>(onPick||pick)(it);
- if(!onPick){it.el=b;hold(b,()=>artSheet(it))}
+ if(!onPick){it.el=b;holdZoom(b,it)}
  return b;
 }
 async function loadArts(it){
@@ -710,7 +747,7 @@ function pick(it){
  const k=sel.indexOf(it);
  if(k>=0){sel.splice(k,1);mark();return}
  if(sel.length>=2)sel=[sel[0]];
- sel.push(it);folded=true;foldAt=Date.now();mark();
+ sel.push(it);mark();
  if(sel.length===2)openPv();
 }
 
@@ -753,7 +790,7 @@ function insetL(){if(!inProbe){inProbe=document.createElement("div");inProbe.sty
 function placeMic(){
  const m=$("mic"),cb=$("camBtn"),open=["pv","dk","vs","ap","cq","cam","dq","qz","fd"].some(i=>!$(i).hidden);
  const fb=$("fdB"),typing=$("dock").classList.contains("typing");m.hidden=open||(typing&&folded);cb.hidden=fb.hidden=open||(typing&&folded);if(open)return;
- const corner=folded;$("hero").classList.toggle("gone",corner);
+ folded=scrollY>30;const corner=folded;$("hero").classList.toggle("gone",corner);
  const r=$("hero").getBoundingClientRect();
  const mode=corner?"c":"h";
  if(mode!==micMode&&micMode){[m,cb,fb].forEach(e=>{e.classList.add("anim");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("anim"),420)})}
@@ -778,7 +815,7 @@ function placeMic(){
 let raf=0;addEventListener("scroll",()=>{
  const y=scrollY;
  if(y>30&&!folded)fold(true);
- else if(folded&&(y<-30||(y<=0&&lastY>0))&&Date.now()-foldAt>400)fold(false);
+ else if(y<=30&&folded)fold(false);
  lastY=y;
  if(!raf)raf=requestAnimationFrame(()=>{raf=0;placeMic()})},{passive:true});
 addEventListener("resize",placeMic);addEventListener("orientationchange",()=>setTimeout(placeMic,250));
@@ -879,10 +916,24 @@ function fuzzyFix(text){
  const out=text.split(/\s+/).map(w=>{const sw=stem(w.toLowerCase());if(!w||KSET.has(sw)||/^[\d\/]+$/.test(w)||stop.has(w.toLowerCase()))return w;const s=similar(sw);if(s.length){changed=true;alts.push(...s);return s[0]}return w}).join(" ");
  return {text:out,changed,alts:[...new Set(alts)]};
 }
+// Varianten des Suchtexts, in denen unbekannte Wörter durch ähnliche Token-Typen ersetzt sind
+function typoFixes(text){
+ const out=[];
+ text.split(/\s+(?:und|and|plus|sowie)\s+/i).forEach((part,pi,all)=>{
+  const vn=voiceNums(part),words=strip(vn.rest).split(/\s+/).filter(Boolean);
+  const bad=words.filter(w=>{const sw=stem(w.toLowerCase());return !KSET.has(sw)&&!stop.has(w.toLowerCase())&&!/^[\d\/]+$/.test(w)});
+  if(bad.length!==1)return;
+  similar(stem(bad[0].toLowerCase())).slice(0,3).forEach(a=>{
+   const fixed=[vn.n?vn.n:"",vn.pt?vn.pt.join("/"):"",...words.map(w=>w===bad[0]?cap(a):w)].filter(Boolean).join(" ");
+   out.push(all.map((q,qi)=>qi===pi?fixed:q).join(" und "));
+  });
+ });
+ return [...new Set(out)].slice(0,3);
+}
 function showDym(alts,orig){
  const D=$("dym");D.innerHTML="";if(!alts||!alts.length){D.hidden=true;return}
  const l=document.createElement("span");l.textContent="Meintest du:";D.append(l);
- alts.forEach(a=>{const b=document.createElement("button");b.type="button";b.textContent=cap(a);b.onclick=()=>voice(orig.replace(/\S+$/,"")+" "+a);D.append(b)});
+ alts.forEach(a=>{const q=typeof a==="object"?a:{label:cap(a),q:orig.replace(/\S+$/,"")+" "+a};const b=document.createElement("button");b.type="button";b.textContent=q.label;b.onclick=()=>{$("q").value=q.q;voice(q.q)};D.append(b)});
  D.hidden=false;
 }
 function countOf(t){const m=t.match(CNT);if(!m)return null;return /^\d+$/.test(m[1])?+m[1]:CNTN[m[1].toLowerCase()]}
@@ -965,10 +1016,21 @@ async function voice(text){
  }
  const miss=res.filter(x=>!x.list.length);
  if(miss.length===res.length){
-  const fz=fuzzyFix(strip(voiceNums(text).rest));
+  const tf=typoFixes(text),fz=tf.length?{alts:tf.map(q=>({label:q,q}))}:fuzzyFix(strip(voiceNums(text).rest));
   if(fz.alts.length){vbHide();searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();setMsg(text,"nichts gefunden");$("res").innerHTML="";showDym(fz.alts,text);toResults();return}
   vbMsg(`„${text}“ – nichts gefunden`,3200);return}
  vbHide();
+ // Vorschläge für Teile, die nicht verstanden wurden
+ const fixes=miss.length?typoFixes(text).map(q=>({label:q,q})):[];
+ const found=res.filter(x=>x.list.length);
+ // was verstanden wurde, wird genommen – auch wenn ein Teil vor oder nach „und“ unverständlich war
+ if(found.length&&found.every(x=>x.clear)&&(!miss.length||!fixes.length)){
+  if(miss.length)setTimeout(()=>vbMsg(`„${miss.map(x=>x.part).join("“, „")}“ nicht erkannt`,3800),300);
+  const one=x=>anyMod(m)?x.list[0]:applyPref(x.list[0]);
+  if(replacing!==null){slots[replacing]=one(found[0]);replacing=null;showPv();return}
+  const seq=[];found.forEach(x=>{const it=one(x),k=Math.min(8,x.n||(found.length===1?2:1));for(let i=0;i<k;i++)seq.push(it)});
+  sel=[...new Set(seq)];setSheets(pairUp(seq));showPv();mark();return;
+ }
  // eindeutig → direkt in die Druckvorschau
  if(!miss.length&&res.every(x=>x.clear)){
   const one=x=>anyMod(m)?x.list[0]:applyPref(x.list[0]);
@@ -980,7 +1042,7 @@ async function voice(text){
  searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
  setMsg(text,(miss.length?`„${miss.map(x=>x.part).join("“, „")}“ nicht gefunden · `:"")+"bitte auswählen");
  gridGroups(res.filter(x=>x.list.length).map(x=>({title:x.title||`Für „${x.part}“`,items:x.list.map(applyPref)})),[]);
- showDym(dymAlts,text);
+ showDym(fixes.length?fixes:dymAlts,text);
  toResults();
 }
 
@@ -1227,6 +1289,7 @@ $("recX").onclick=()=>{const b=$("recX");
  if(!b.dataset.c){b.dataset.c=1;b.textContent="Wirklich leeren?";clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.c;b.textContent="Leeren"},3500);return}
  recent=[];try{localStorage.setItem("tf-pref",JSON.stringify({pref,recent}))}catch(e){}renderRecent()};
 async function start(){
+ const sid=searchId,live=()=>sid===searchId&&!$("moreW").hidden;
  renderRecent();$("dym").hidden=true;
  $("msg").innerHTML="<strong>Beliebt</strong><span></span>";$("moreW").hidden=false;setTimeout(feedMore,900);
  try{const c=JSON.parse(localStorage.getItem("tf-favs2")||"null");if(c&&Date.now()-c.t<864e5&&c.items.length){grid(withPrefs(c.items));return}}catch(e){}
@@ -1235,9 +1298,9 @@ async function start(){
   d.forEach(c=>{const it=toItem(c);if(it&&!by[c.name.toLowerCase()])by[c.name.toLowerCase()]=it});
   for(const n of favs)if(!by[n.toLowerCase()]){const x=(await scryQ(`t:token !"${n}"`)).map(toItem).find(Boolean);if(x)by[n.toLowerCase()]=x}
   const out=favs.map(n=>by[n.toLowerCase()]).filter(Boolean);if(!out.length)throw 0;
-  grid(withPrefs(out));
+  if(live())grid(withPrefs(out));
   try{localStorage.setItem("tf-favs2",JSON.stringify({t:Date.now(),items:out.map(({el,...r})=>r)}))}catch(e){}
- }catch(e){grid(withPrefs(favs.map(n=>fakeItem(n))));$("msg").lastChild.textContent="Vorschau mit Platzhaltern";
+ }catch(e){if(!live())return;grid(withPrefs(favs.map(n=>fakeItem(n))));$("msg").lastChild.textContent="Vorschau mit Platzhaltern";
   clearTimeout(start._r);start._r=setTimeout(()=>{if(!$("moreW").hidden&&/Platzhalter/.test($("msg").textContent)){try{localStorage.removeItem("tf-favs2")}catch(e){}start()}},15000)}
 }
 // Karten (keine Tokens) zum Suchbegriff finden und ihre Tokens holen
@@ -1275,7 +1338,13 @@ function setMsg(title,info){
 }
 function toResults(){const y=$("msg").getBoundingClientRect().top+scrollY-(document.body.classList.contains("mythic")?70:20);if(y>scrollY+40||y<scrollY)scrollTo({top:Math.max(0,y),behavior:"smooth"})}
 function resetSearch(){searchId++;sugId++;$("q").value="";$("qX").hidden=true;hideSug();closeCV();placeMic();start();scrollTo({top:0,behavior:"smooth"})}
+// Textsuche versteht dasselbe wie die Sprachsuche (Zahlen, „und“, Modi, Karten, Tippfehler)
 async function search(t){
+ t=t.trim();if(!t){resetSearch();return}
+ $("dym").hidden=true;hideSug();$("qX").hidden=false;placeMic();
+ return voice(t);
+}
+async function searchOld(t){
  t=t.trim();if(!t){resetSearch();return}
  const p=parseVoice(t),id=++searchId;closeCV();$("dym").hidden=true;$("moreW").hidden=true;$("recW").hidden=true;$("qX").hidden=false;hideSug();placeMic();
  setMsg(t,"sucht …");toResults();
@@ -1411,6 +1480,8 @@ async function suggest(v){
  const S=$("sug");S.innerHTML="";
  const row=(t,sm,cls,fn)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","option");if(cls)b.className=cls;const sp=document.createElement("span");sp.textContent=t;b.append(sp);if(sm){const x=document.createElement("small");x.textContent=sm;b.append(x)}b.onclick=fn;S.append(b)};
  row(`Tokens suchen: „${v}“`,"","s1",()=>{$("q").blur();search(v)});
+ // Tippfehler? ähnlich klingende Token-Typen vorschlagen
+ for(const f of typoFixes(v))row(`Meintest du: ${f}`,"","s1",()=>{$("q").value=f;$("q").blur();search(f)});
  if(names.length){const h=document.createElement("span");h.className="sh";h.textContent="Karte wählen, um ihre Tokens zu sehen";S.append(h);
   names.forEach(n=>row(n,"Tokens","",()=>{$("q").value=n;$("q").blur();showCardTokens(n)}))}
  S.hidden=false;
@@ -1520,7 +1591,7 @@ $("ap").addEventListener("click",e=>{if(!e.target.closest(".tok"))closeAp()});
  $("ap").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>4)closeAp()},{passive:true});
  addEventListener("keydown",e=>{if(e.key==="Escape")closeAp()});
 }
-$("back").onclick=()=>{$("pv").hidden=true;replacing=null;const keep=new Set(sheets.flat().filter(Boolean).map(x=>x.oid+"|"+x.src));sel=sel.filter(x=>keep.has(x.oid+"|"+x.src));if(sel.length){folded=true;foldAt=Date.now()}mark()};
+$("back").onclick=()=>{$("pv").hidden=true;replacing=null;const keep=new Set(sheets.flat().filter(Boolean).map(x=>x.oid+"|"+x.src));sel=sel.filter(x=>keep.has(x.oid+"|"+x.src));if(false){folded=true;foldAt=Date.now()}mark()};
 $("go").onclick=openPv;
 let warnOk=0;
 // ---------- Schmiede-Animation beim Drucken ----------
