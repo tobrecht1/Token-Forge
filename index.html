@@ -181,8 +181,8 @@ button{font-family:inherit;cursor:pointer}
 #dym{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 14px;color:var(--mute);font-size:13px}
 #dym[hidden]{display:none}
 #dym button{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--acc);background:none;color:var(--ink);font:500 14px Inter,sans-serif}
-.tok,.tok *,#ap,#ap *,.pslot,.pslot *,#res,#today,#more,#rec,#cvT{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-img{-webkit-user-drag:none}
+.tok,.tok *,#ap,#ap *,.pslot,.pslot *,#res,#today,#more,#rec,#cvT,#fdR,#fdR *,.qzCard,.qzCard *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* Große Vorschau beim Gedrückthalten */
 #zoom{position:fixed;inset:0;z-index:12;pointer-events:none;background:rgba(6,6,5,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .22s}
 #zoom.on{opacity:1}
@@ -523,8 +523,8 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  <label class="rv" id="rvL" hidden><input type="checkbox" id="pvRv"> Überraschung aufdecken</label>
  <label class="rv" id="gpL" hidden><input type="checkbox" id="pvGp" checked> Goldrahmen um die Tokens (Legendary Mode)</label>
  <div class="card"><div class="pslot" id="p0"></div><div class="pslot" id="p1"></div></div>
- <div class="pager" id="pager"></div>
  <div class="ctl" id="ctl"></div>
+ <div class="pager" id="pager"></div>
  <div class="foot"><button class="back" id="back">Zurück</button><button class="main forge" id="doPrint">Forge<small>jetzt drucken</small></button></div>
  <p class="note" id="printed"></p>
  <div id="arts" hidden><p class="lbl"><strong id="artsT">Artworks</strong><span id="artsN"></span></p><div class="grid" id="artsG"></div></div>
@@ -649,7 +649,7 @@ const sideItems=(cards,types,pt,kind)=>{const out=[];cards.forEach(c=>{const fs=
 function toItem(c){
  const u=c.image_uris||c.card_faces?.[0]?.image_uris||{};if(!u.normal)return null;
  const pt=c.power!=null?c.power+"/"+c.toughness:"";
- const tok=/token/i.test(c.layout||"")||/\bToken\b/.test(c.type_line||c.card_faces?.[0]?.type_line||"");
+ const tok=/token/i.test(c.layout||"")||/\b(Token|Dungeon)\b/.test(c.type_line||c.card_faces?.[0]?.type_line||"");
  return {name:c.name,pt,colors:c.colors||c.card_faces?.[0]?.colors||[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,ot:(c.oracle_text||c.card_faces?.[0]?.oracle_text||"").length,...(tok?{}:{proxy:true,artist:c.artist||"",set:(c.set||"").toUpperCase(),cn:c.collector_number||""})};
 }
 // Reguläre Karten tragen unten immer den Hinweis PROXY
@@ -746,14 +746,20 @@ function zoomClose(now){
  z.classList.remove("on");
  const im=z.querySelector("img");im.animate([{transform:"none"},{transform:z._from()}],{duration:200,easing:"cubic-bezier(.4,0,.8,.6)",fill:"forwards"}).onfinish=()=>z.remove();
 }
+let zoomEnd=null;
+["pointerup","pointercancel","touchend","touchcancel"].forEach(ev=>addEventListener(ev,()=>zoomEnd?.(),true));
 function holdZoom(el,it){
  let t=null,on=false,x0=0,y0=0;
  const cancel=()=>{clearTimeout(t);t=null;el.classList.remove("press")};
- const end=()=>{cancel();if(on){zoomClose();setTimeout(()=>on=false,350)}};
- el.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;el.classList.add("press");t=setTimeout(()=>{t=null;on=true;el.classList.remove("press");navigator.vibrate?.(10);zoomOpen(el,it)},380)});
- el.addEventListener("pointermove",e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)cancel()});
- ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,end));
- addEventListener("pointerup",()=>{if(on)end()});addEventListener("pointercancel",()=>{if(on)end()});
+ const end=()=>{cancel();if(on){zoomClose();zoomEnd=null;setTimeout(()=>on=false,350)}};
+ const start=(x,y)=>{x0=x;y0=y;el.classList.add("press");clearTimeout(t);t=setTimeout(()=>{t=null;on=true;el.classList.remove("press");navigator.vibrate?.(10);zoomEnd=end;zoomOpen(el,it)},380)};
+ // Touch direkt (iOS bricht Pointer-Events in scrollbaren Fenstern gern ab)
+ el.addEventListener("touchstart",e=>{const p=e.touches[0];start(p.clientX,p.clientY)},{passive:true});
+ el.addEventListener("touchmove",e=>{const p=e.touches[0];if(t&&Math.hypot(p.clientX-x0,p.clientY-y0)>8)cancel()},{passive:true});
+ el.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")start(e.clientX,e.clientY)});
+ el.addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)cancel()});
+ ["pointerup","pointerleave"].forEach(ev=>el.addEventListener(ev,e=>{if(e.pointerType!=="touch"||!on)cancel();if(e.type==="pointerup")end()}));
+ el.addEventListener("touchend",end);el.addEventListener("touchcancel",end);
  el.addEventListener("click",e=>{if(on){e.preventDefault();e.stopImmediatePropagation()}},true);
  el.addEventListener("contextmenu",e=>e.preventDefault());
 }
@@ -841,6 +847,38 @@ let micMode="",folded=scrollY>30,lastY=scrollY,foldAt=0;
 function fold(on){if(folded===on)return;folded=on;foldAt=Date.now();placeMic()}
 let inProbe=null;
 function insetL(){if(!inProbe){inProbe=document.createElement("div");inProbe.style.cssText="position:fixed;left:0;top:0;height:0;width:env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none";document.body.append(inProbe)}return inProbe.offsetWidth}
+// Übergang groß ↔ klein: jedes Mal einer von 5 Effekten (Staub, Funken, Portal, Glas, Strahl)
+let lastMicFx=-1;
+function micFx(els){
+ const old=els.map(e=>e.hidden?null:{r:e.getBoundingClientRect(),t:e.style.transform});
+ let k;do{k=Math.random()*5|0}while(k===lastMicFx);lastMicFx=k;
+ requestAnimationFrame(()=>els.forEach((e,i)=>{
+  if(e.hidden)return;const o=old[i],n=e.getBoundingClientRect(),hot=i===0,cols=hot?["#ff9a4d","#f36a24","#ffd6a3"]:["#d8d1c4","#8d877d"];
+  let g=null;if(o&&o.r.width){g=e.cloneNode(true);g.removeAttribute("id");g.classList.remove("anim","on");Object.assign(g.style,{transform:o.t,pointerEvents:"none",transition:"none",zIndex:6});g.setAttribute("aria-hidden","true");document.body.append(g)}
+  const done=a=>{if(a)a.onfinish=()=>g?.remove();else g?.remove()};
+  const E=(el,kf,o2)=>el.animate(kf,{easing:"cubic-bezier(.2,.8,.2,1)",fill:"both",...o2});
+  if(k===0){
+   if(g){done(E(g,[{opacity:1,filter:"blur(0)"},{opacity:0,filter:"blur(6px)"}],{duration:320}));dustBurst(o.r,cols)}
+   dustGather(n,cols);E(e,[{opacity:0,scale:.3,filter:"blur(8px)"},{opacity:1,scale:1,filter:"blur(0px)"}],{duration:460,delay:140,fill:"backwards"});
+  }else if(k===1){
+   if(g){done(E(g,[{opacity:1,translate:"0 0",filter:"brightness(1)"},{opacity:0,translate:"0 -24px",filter:"brightness(2.4)"}],{duration:380}));sparks(o.r,hot?"core":"ice",50,-1)}
+   sparks(n,hot?"core":"ice",26,1);E(e,[{opacity:0,scale:.6,filter:"brightness(2.4)"},{opacity:1,scale:1,filter:"brightness(1)"}],{duration:480,delay:120,fill:"backwards"});
+  }else if(k===2){
+   if(g){done(E(g,[{opacity:1,scale:1,rotate:"0deg"},{opacity:.2,scale:0,rotate:"540deg"}],{duration:440,easing:"cubic-bezier(.6,0,.9,.4)"}));ring(o.r,hot?"#ff9a4d":"#d8d1c4",1)}
+   setTimeout(()=>ring(n,hot?"#ffd6a3":"#ffffff",0),260);E(e,[{opacity:0,scale:0,rotate:"-200deg"},{opacity:1,scale:1.12,rotate:"8deg",offset:.75},{opacity:1,scale:1,rotate:"0deg"}],{duration:540,delay:260,fill:"backwards"});
+  }else if(k===3){
+   if(g){done(E(g,[{opacity:1},{opacity:0}],{duration:90}));shards(o.r,cols)}
+   E(e,[{opacity:0,scale:1.35,filter:"blur(4px)"},{opacity:1,scale:.94,filter:"blur(0px)",offset:.7},{opacity:1,scale:1}],{duration:420,delay:220,fill:"backwards"});
+  }else{
+   if(g){done(E(g,[{opacity:1,scale:"1 1"},{opacity:1,scale:"1.35 .06",offset:.55},{opacity:0,scale:".1 .02"}],{duration:420}));beam(o.r,hot?"#ffb36b":"#e8e2d6")}
+   setTimeout(()=>beam(n,hot?"#ffb36b":"#e8e2d6"),220);E(e,[{opacity:0,scale:".1 .02"},{opacity:1,scale:"1.35 .06",offset:.4},{opacity:1,scale:"1 1"}],{duration:480,delay:260,fill:"backwards"});
+  }
+ }));
+}
+function sparks(r,sp,n,dir){const cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width/2;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=dir<0?Math.sqrt(Math.random())*R0:R0*rnd(1,1.6),v=rnd(1,4);emit(dir<0?{x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:Math.cos(a)*v*.6,vy:-rnd(1.5,5),ay:.04,wob:rnd(.2,1),life:rnd(500,1000),size:rnd(3,7),add:true,sp}:{x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:-Math.cos(a)*v,vy:-Math.sin(a)*v,drag:.9,life:rnd(300,500),size:rnd(3,6),add:true,sp,fin:true})}fxGo()}
+function ring(r,col,out){const cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width/2,t0=performance.now();FX.hooks.push((now,k,c)=>{const p=(now-t0)/420;if(p>=1)return false;const rr=out?R0*(1-p*.9)+2:R0*(.2+p*1.3);c.save();c.globalCompositeOperation="lighter";c.globalAlpha=(1-p)*.9;c.strokeStyle=col;c.lineWidth=3*(1-p)+1;c.shadowColor=col;c.shadowBlur=16;c.beginPath();c.arc(cx,cy,rr,0,Math.PI*2);c.stroke();c.restore();return true});fxGo()}
+function shards(r,cols){const cx=r.left+r.width/2,cy=r.top+r.height/2;for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,v=rnd(2,8);emit({x:cx+rnd(-r.width/4,r.width/4),y:cy+rnd(-r.height/4,r.height/4),vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,ay:.3,drag:.98,life:rnd(600,1100),size:rnd(3,8),tri:true,rot:rnd(0,6),vr:rnd(-.3,.3),col:cols[Math.random()*cols.length|0]})}emit({x:cx,y:cy,vx:0,vy:0,life:220,size:r.width*2.2,add:true,sp:"ice",a:.8});fxGo()}
+function beam(r,col){const cx=r.left+r.width/2,cy=r.top+r.height/2,t0=performance.now();FX.hooks.push((now,k,c)=>{const p=(now-t0)/380;if(p>=1)return false;const w=r.width*(.7-p*.6),h=Math.max(innerHeight,600)*.5;c.save();c.globalCompositeOperation="lighter";const g=c.createLinearGradient(0,cy-h,0,cy+h);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,col);g.addColorStop(1,"rgba(255,255,255,0)");c.globalAlpha=Math.sin(p*Math.PI)*.75;c.fillStyle=g;c.fillRect(cx-w/2,cy-h,w,h*2);c.restore();return true});fxGo()}
 function dustBurst(r,cols){
  const cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width/2,n=Math.round(40+R0*1.2);
  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*R0;emit({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:Math.cos(a)*rnd(.4,2.4)+rnd(.2,1),vy:Math.sin(a)*rnd(.4,2)-rnd(.4,1.6),ay:-.01,drag:.97,wob:rnd(0,.6),life:rnd(500,1000),size:rnd(1.4,3.2),col:cols[Math.random()*cols.length|0]})}
@@ -857,14 +895,7 @@ function placeMic(){
  folded=scrollY>30;const corner=folded;$("hero").classList.toggle("gone",corner);
  const r=$("hero").getBoundingClientRect();
  const mode=corner?"c":"h";
- if(mode!==micMode&&micMode&&!still.matches){
-  // Mikro & Symbole zerfallen zu Staub und setzen sich am neuen Platz wieder zusammen
-  const els=[m,cb,fb],old=els.map(e=>e.hidden?null:e.getBoundingClientRect());
-  requestAnimationFrame(()=>els.forEach((e,i)=>{if(e.hidden)return;const o=old[i],n=e.getBoundingClientRect();
-   if(o&&o.width)dustBurst(o,i===0?["#ff9a4d","#f36a24","#ffd6a3"]:["#d8d1c4","#8d877d"]);
-   if(n.width)dustGather(n,i===0?["#ff9a4d","#ffd6a3"]:["#d8d1c4"]);
-   e.animate([{opacity:0,scale:.3,filter:"blur(8px)"},{opacity:1,scale:1,filter:"blur(0px)"}],{duration:460,delay:140,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}));
- }
+ if(mode!==micMode&&micMode&&!still.matches)micFx([m,cb,fb]);
  micMode=mode;
  let x,y,s;const big=innerHeight<540&&innerWidth>innerHeight?.72:1;
  $("dock").classList.toggle("fold",corner);$("dock").classList.toggle("hasq",!$("qX").hidden);
@@ -933,7 +964,10 @@ $("vf").addEventListener("submit",e=>{e.preventDefault();const t=$("vIn").value.
 // ---------- Sprachbefehle: Modi, Zufall, Auswahl ----------
 const RND=/\b(random|zufällig\w*|zufalls\w*|irgendwelche\w*|irgendein\w*|überrasch\w*|surprise)\b/gi;
 const MODW=/\b(alt|alte|alten|alter|altes|ältest\w*|klassisch\w*|original\w*|retro|neu|neue|neuen|neuer|neues|neuest\w*|aktuell\w*|schön\w*|hübsch\w*|coolst\w*|absurd\w*|lustig\w*|verrückt\w*|witzig\w*|albern\w*)\b/gi;
-const CNT=/(?<![\d\/]\s?)\b(\d+|zwei|drei|vier|fünf|sechs|sieben|acht)\b(?!\s*[\/.:,-]?\s*\d)/i;
+// Anzahl-Wort/Zahl, die nicht Teil einer Stärke wie 1/1 ist (ohne Lookbehind, damit ältere iPads das verstehen)
+const CNTG=/\b(\d+|zwei|drei|vier|fünf|sechs|sieben|acht)\b(?!\s*[\/.:,-]?\s*\d)/gi;
+const cntOk=(str,i)=>!/[\d\/]\s?$/.test(str.slice(Math.max(0,i-2),i));
+const CNT={match:t=>{CNTG.lastIndex=0;let m;while((m=CNTG.exec(t)))if(cntOk(t,m.index))return m;return null}};
 const CNTN={zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8};
 function mods(t){t=t.toLowerCase();return {kind:/nicht[\s-]*kreatur|nichtkreatur|non[\s-]*creature|noncreature|keine?n?\s+kreatur/.test(t)?"non":/kreatur|creature/.test(t)?"creature":"",old:/\b(alt|alte|alten|alter|altes|ältest\w*|klassisch\w*|original\w*|retro)\b/.test(t),pretty:/\b(schön\w*|hübsch\w*|coolst\w*)\b/.test(t),funny:/\b(absurd\w*|lustig\w*|verrückt\w*|witzig\w*|albern\w*)\b/.test(t)}}
 const anyMod=m=>m.old||m.pretty||m.funny;
@@ -972,7 +1006,7 @@ function voiceNums(t){
  return {n:n?Math.min(8,n):null,pt,rest:t.replace(/(^|\s)[\d\/]+(?=\s)/g," ").replace(/\s+/g," ").trim()};
 }
 // ---------- „Meintest du“: ähnlich klingende Token-Typen ----------
-const KNOWN=["treasure","clue","food","blood","map","powerstone","gold","shard","junk","incubator","goblin","elf","zombie","soldier","spirit","saproling","human","warrior","beast","cat","angel","dragon","insect","elemental","faerie","plant","wolf","knight","vampire","bird","rat","snake","squirrel","frog","pirate","thopter","servo","construct","golem","cleric","wizard","rogue","shaman","druid","horror","demon","devil","djinn","dinosaur","hydra","ooze","myr","germ","wurm","giant","ogre","orc","troll","treefolk","spider","bat","bear","boar","elk","ape","monkey","dog","fox","ox","goat","sheep","rabbit","hound","horse","kraken","octopus","fish","whale","crab","shark","serpent","eldrazi","spawn","scion","drone","illusion","avatar","robot","gnome","kobold","minion","skeleton","thrull","homunculus","sliver","juggernaut","weird","nightmare","shade","specter","wraith","salamander","lizard","elephant","rhino","unicorn","pegasus","griffin","sphinx","phoenix","hippo","mutant","army","walker","assembly-worker","citizen","detective","mercenary","villain","hero","ninja","samurai","monk","berserker","scout","advisor","artificer","peasant","noble","boar","badger","otter","mouse","bee","beeble","hellion","elk"];
+const KNOWN=["dungeon","undercity","initiative","venture","treasure","clue","food","blood","map","powerstone","gold","shard","junk","incubator","goblin","elf","zombie","soldier","spirit","saproling","human","warrior","beast","cat","angel","dragon","insect","elemental","faerie","plant","wolf","knight","vampire","bird","rat","snake","squirrel","frog","pirate","thopter","servo","construct","golem","cleric","wizard","rogue","shaman","druid","horror","demon","devil","djinn","dinosaur","hydra","ooze","myr","germ","wurm","giant","ogre","orc","troll","treefolk","spider","bat","bear","boar","elk","ape","monkey","dog","fox","ox","goat","sheep","rabbit","hound","horse","kraken","octopus","fish","whale","crab","shark","serpent","eldrazi","spawn","scion","drone","illusion","avatar","robot","gnome","kobold","minion","skeleton","thrull","homunculus","sliver","juggernaut","weird","nightmare","shade","specter","wraith","salamander","lizard","elephant","rhino","unicorn","pegasus","griffin","sphinx","phoenix","hippo","mutant","army","walker","assembly-worker","citizen","detective","mercenary","villain","hero","ninja","samurai","monk","berserker","scout","advisor","artificer","peasant","noble","boar","badger","otter","mouse","bee","beeble","hellion","elk"];
 const KSET=new Set([...KNOWN,...Object.values(de)]);
 const pkey=w=>w.toLowerCase().replace(/ph/g,"f").replace(/th/g,"t").replace(/ck/g,"k").replace(/[zc]/g,"s").replace(/w/g,"v").replace(/ou|oo/g,"u").replace(/ee|ea|ie|y/g,"i").replace(/sch/g,"sh").replace(/ä/g,"e").replace(/ö/g,"o").replace(/ü/g,"u").replace(/h/g,"").replace(/(.)\1+/g,"$1");
 function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
@@ -1007,8 +1041,8 @@ function showDym(alts,orig){
  alts.forEach(a=>{const q=typeof a==="object"?a:{label:cap(a),q:orig.replace(/\S+$/,"")+" "+a};const b=document.createElement("button");b.type="button";b.textContent=q.label;b.onclick=()=>{$("q").value=q.q;voice(q.q)};D.append(b)});
  D.hidden=false;
 }
-function countOf(t){const m=t.match(CNT);if(!m)return null;return /^\d+$/.test(m[1])?+m[1]:CNTN[m[1].toLowerCase()]}
-const strip=t=>t.replace(/nicht[\s-]*kreatur\w*|nichtkreatur\w*|non[\s-]*creature\w*|noncreature\w*|\bkeine?n?\b/gi," ").replace(RND," ").replace(MODW," ").replace(CNT," ").replace(/\s+/g," ").trim();
+function countOf(t){const m=CNT.match(t);if(!m)return null;return /^\d+$/.test(m[1])?+m[1]:CNTN[m[1].toLowerCase()]}
+const strip=t=>t.replace(/nicht[\s-]*kreatur\w*|nichtkreatur\w*|non[\s-]*creature\w*|noncreature\w*|\bkeine?n?\b/gi," ").replace(RND," ").replace(MODW," ").replace(CNTG,(x,a,i,str)=>cntOk(str,i)?" ":x).replace(/\s+/g," ").trim();
 // Token-Kandidaten mit Modi: alt = älteste zuerst, schön = Fullart/Showcase/randlos zuerst, absurd = Un-Sets
 async function candidates(text,m,pt){
  const p=parseVoice(text);if(pt)p.pt=pt;if(!p.types.length)return {p,list:[]};
@@ -1065,6 +1099,8 @@ async function voice(text){
  vb(`„${text}“ · suche …`,"busy");
  const res=[];let dymAlts=null;
  for(const part of parts){
+  // Dungeons/Undercity direkt per Name oder Wort („Dungeon“, „Verlies“, „Initiative“ …)
+  {const dg=await dungeonMatch(part);if(dg&&dg.length){res.push({part,n:null,list:dg,clear:dg.length===1,title:dg.length>1?"Dungeons":null});continue}}
   // „zufällig/random“ gilt nur für diesen Teil
   RND.lastIndex=0;
   if(RND.test(part)){RND.lastIndex=0;const its=await randomPart(part);res.push({part,n:its.length,list:its,clear:!!its.length,random:true});continue}
@@ -1149,21 +1185,50 @@ function countIn(oracle,tok){
  if(!m)return 1;const n=m[1].toLowerCase();
  if(numE[n])return numE[n];if(/^\d+$/.test(n))return +n;return null;
 }
+// ---------- Dungeons & Undercity ----------
+// „Venture into the dungeon“ → die drei AFR-Dungeons, „The Initiative“ → Undercity
+const DUNGEONS=["Lost Mine of Phandelver","Dungeon of the Mad Mage","Tomb of Annihilation","Undercity"];
+const DGN={phandelver:0,"lost mine":0,"mad mage":1,"tomb of annihilation":2,annihilation:2,undercity:3,unterstadt:3};
+const DGW=/(^|\s)(dungeons?|verlies\w*|kerker\w*|gewölbe\w*|undercity|unterstadt|initiative|venture|tomb|phandelver|mad mage)(?=\s|$)/i;
+let dgP=null;
+function dungeons(){
+ if(dgP)return dgP;
+ dgP=(async()=>{
+  if(offline)return DUNGEONS.map(n=>({...fakeItem(n,0),dungeon:true}));
+  const d=(await sf(`${API}/cards/search?q=${encodeURIComponent("t:dungeon")}&unique=prints&include_extras=true&order=released&dir=desc`,null,true)).data||[];
+  const by={};d.forEach(c=>{const it=toItem(c);if(it&&!by[c.name])by[c.name]={...it,dungeon:true}});
+  const out=DUNGEONS.map(n=>by[n]).filter(Boolean);Object.values(by).forEach(x=>{if(!out.includes(x))out.push(x)});
+  if(!out.length)throw 0;return out;
+ })().catch(()=>{dgP=null;return []});
+ return dgP;
+}
+function dungeonsFor(oracle){const o=(oracle||"").toLowerCase(),n=[];if(/venture into the dungeon|venture into|complete[ds]? a dungeon/.test(o))n.push(0,1,2);if(/\binitiative\b/.test(o))n.push(3);return n}
+async function dungeonItems(idx){if(!idx.length)return [];const all=await dungeons();return idx.map(i=>all.find(d=>d.name===DUNGEONS[i])).filter(Boolean)}
+// Suchtext → passende Dungeons (Name, „Undercity/Initiative“ oder allgemein „Dungeon/Verlies“)
+async function dungeonMatch(text){
+ const t=" "+text.toLowerCase()+" ";if(!DGW.test(t))return null;
+ const idx=[...new Set(Object.entries(DGN).filter(([k])=>t.includes(k)).map(([,v])=>v))];
+ if(/initiative/.test(t)&&!idx.includes(3))idx.push(3);
+ const all=await dungeons();
+ return idx.length?idx.map(i=>all.find(d=>d.name===DUNGEONS[i])).filter(Boolean):all;
+}
 async function cardTokens(name){
  try{
   if(offline)throw 0;
   const c=await sf(API+"/cards/named?fuzzy="+encodeURIComponent(name),null,true);if(c.object==="error")return null;
   const ids=[...new Set((c.all_parts||[]).filter(p=>p.component==="token").map(p=>p.id))];
-  if(!ids.length)return {card:c.name,list:[]};
   const oracle=c.oracle_text||(c.card_faces||[]).map(f=>f.oracle_text).join("\n")||"";
-  const toks=await collection(ids.map(id=>({id})));
+  const dg=await dungeonItems(dungeonsFor(oracle));
+  if(!ids.length&&!dg.length)return {card:c.name,list:[],img:(c.image_uris||c.card_faces?.[0]?.image_uris||{}).normal||""};
+  const toks=ids.length?await collection(ids.map(id=>({id}))):[];
   const seen=new Set(),list=[];
   toks.forEach(t=>{const it=toItem(t);if(it&&!seen.has(t.oracle_id)){seen.add(t.oracle_id);list.push({it:applyPref(it),n:countIn(oracle,t)})}});
+  dg.forEach(d=>list.push({it:d,n:1}));
   return {card:c.name,list,img:(c.image_uris||c.card_faces?.[0]?.image_uris||{}).normal||""};
  }catch(e){
   if(!offline)return null;
   const k=Object.keys(demoCards).find(k=>k.includes(name.toLowerCase().trim())||name.toLowerCase().includes(k));
-  if(!k)return null;
+  if(!k){if(/nadaar|dungeon|venture/i.test(name)){const dg=await dungeonItems([0,1,2]);return {card:"Nadaar, Selfless Paladin",list:dg.map(d=>({it:d,n:1}))}}return null}
   return {card:k.replace(/\b\w/g,x=>x.toUpperCase()),list:demoCards[k].map(([n,c,col,pt])=>({it:applyPref(fakeItem(n,0,col?[col]:[],pt)),n:c}))};
  }
 }
@@ -1224,6 +1289,7 @@ async function deckPlan(d){
   const toks=ids.length?await collection(ids.map(id=>({id}))):[];
   const byId=Object.fromEntries(toks.map(t=>[t.id,t]));
   cards.forEach(c=>(c.all_parts||[]).filter(p=>p.component==="token").forEach(p=>{const t=byId[p.id];if(!t)return;const it=toItem(t);if(it)add(t.oracle_id,applyPref(it),amount(c,t),c.name)}));
+  for(const c of cards){const dg=await dungeonItems(dungeonsFor(c.oracle_text||(c.card_faces||[]).map(f=>f.oracle_text).join("\n")));dg.forEach(d=>add("dg:"+d.name,d,1,c.name))}
  }catch(e){
   if(offline)d.cards.forEach(cn=>{const k=cn.toLowerCase();
    if(demoCards[k])demoCards[k].forEach(([n,c,col,pt])=>{const it=applyPref(fakeItem(n,0,col?[col]:[],pt));add(it.oid,it,c||3,cn)});
@@ -1316,6 +1382,8 @@ async function deckTokens(d){
   const toks=ids.length?await collection(ids.map(id=>({id}))):[];
   const seen=new Set();res=[];
   toks.forEach(t=>{const it=toItem(t);const k=t.oracle_id||t.name;if(it&&!seen.has(k)){seen.add(k);res.push(it)}});
+  const di=[...new Set(cards.flatMap(c=>dungeonsFor(c.oracle_text||(c.card_faces||[]).map(f=>f.oracle_text).join("\n"))))];
+  (await dungeonItems(di)).forEach(d=>{if(!seen.has("dg:"+d.name)){seen.add("dg:"+d.name);res.push(d)}});
  }catch(e){
   res=!offline?[]:[...new Set(d.cards.flatMap(c=>demoMap[c.toLowerCase()]||[]))].map(n=>fakeItem(n,1));
  }
@@ -1567,8 +1635,8 @@ async function fdPick(pt){
  if(offline&&pt==="non"){FD.cards=["Treasure","Clue","Food","Blood","Map","Gold"].map((n,i)=>({name:n,type_line:"Token Artifact — "+n,colors:[],image_uris:{normal:fakeItem(n,1).thumb,png:fakeItem(n,1).src},oracle_id:"n"+i}));FD.load=0;fdDraw();return}
  if(offline){FD.cards=moreNames.map((n,i)=>({name:n,type_line:"Token Creature — "+n,colors:[["W"],["U"],["B"],["R"],["G"],[],["W","U"],["B","R"],["R","G","W"],["G","W"]][i%10],power:pt.split("/")[0],toughness:pt.split("/")[1],image_uris:{normal:fakeItem(n,1,undefined,pt).thumb,png:fakeItem(n,1,undefined,pt).src},oracle_id:"f"+i}));FD.load=0;fdDraw();return}
  const non=pt==="non",[p,t]=non?[null,null]:pt.split("/");
- const keep=c=>non?faceMatch(c,null,null,"non"):faceMatch(c,null,[p,t]);
- let url=`${API}/cards/search?q=${encodeURIComponent(non?"t:token -t:creature -t:emblem game:paper":`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
+ const keep=c=>non?(/dungeon/i.test(c.type_line||"")||faceMatch(c,null,null,"non")):faceMatch(c,null,[p,t]);
+ let url=`${API}/cards/search?q=${encodeURIComponent(non?"(t:token -t:creature -t:emblem) or t:dungeon":`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
  try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all.flatMap(faces).filter(keep);fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
  if(FD.load!==id)return;all=all.flatMap(faces).filter(keep);FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
 }
@@ -1996,7 +2064,7 @@ async function quoteImg(q){
  if(!q||q.demo)return "";if(q.img)return q.img;
  try{const c=await sf(API+"/cards/named?exact="+encodeURIComponent(q.card),null,true);return (c.image_uris||c.card_faces?.[0]?.image_uris||{}).normal||""}catch(e){return ""}
 }
-function qzCardEl(src,name){const f=document.createElement("figure");f.className="qzCard";const im=document.createElement("img");im.src=src;im.alt=name;const c=document.createElement("figcaption");c.textContent=name;f.append(im,c);return f}
+function qzCardEl(src,name){const f=document.createElement("figure");f.className="qzCard";const im=document.createElement("img");im.src=src;im.alt=name;const c=document.createElement("figcaption");c.textContent=name;f.append(im,c);holdZoom(f,{name,pt:"",thumb:src,src:src.replace("/normal/","/large/")});return f}
 async function answer(btn,n){
  if(qz.state!=="ask")return;qz.state="wait";
  const ok=n===qz.cur.speaker;
@@ -2005,7 +2073,7 @@ async function answer(btn,n){
   qz.streak++;[...$("qzP").children].forEach((d,i)=>d.classList.toggle("on",i<qz.streak));
   // kurz die Karte zeigen, von der das Zitat stammt
   const cur=qz.cur,src=await Promise.race([quoteImg(cur),sleep(1200).then(()=>"")]);
-  if(src&&!$("qz").hidden){const f=qzCardEl(src,cur.card);f.classList.add("pop");$("qz").append(f);await sleep(1900);f.classList.add("out");await sleep(260);f.remove()}
+  if(src&&!$("qz").hidden){const f=qzCardEl(src,cur.card);f.classList.add("pop");$("qz").append(f);await sleep(1900);while(zoomEl)await sleep(150);f.classList.add("out");await sleep(260);f.remove()}
   else await sleep(750);
   if(qz.streak>=3){closeQuiz();mythicWin();return}
   const q=await qz.next;if($("qz").hidden)return;
@@ -2030,7 +2098,7 @@ async function answer(btn,n){
    const cd=qzCardEl(src,qz.cur.card);R.append(cd);
    kids.forEach((c,i)=>{const d=before[i]-c.getBoundingClientRect().top;if(d)c.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:650,easing:"cubic-bezier(.2,.8,.2,1)"})});
   }
-  setTimeout(()=>{if(qz===me&&qz.state==="end")closeQuiz()},src?5200:3600);
+  const shut=()=>{if(qz!==me||qz.state!=="end")return;if(zoomEl){setTimeout(shut,400);return}closeQuiz()};setTimeout(shut,src?5200:3600);
  }
 }
 $("qz").addEventListener("click",e=>{if(e.target.closest("#qzA button"))return;if(qz.state==="ask"||qz.state==="end"||qz.state==="load")closeQuiz()});
@@ -2244,7 +2312,7 @@ async function identify(t){
   if(c.object==="error")return null;
   const it=toItem(c);if(!it)return null;
   if(/token/i.test(c.type_line||"")||c.layout==="token")return {kind:"token",it:applyPref(it)};
-  const hasToks=(c.all_parts||[]).some(p=>p.component==="token");
+  const hasToks=(c.all_parts||[]).some(p=>p.component==="token")||dungeonsFor(c.oracle_text||(c.card_faces||[]).map(f=>f.oracle_text).join("\n")).length>0;
   return {kind:"card",it,name:c.name,hasToks};
  }catch(e){return null}
 }
