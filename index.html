@@ -187,6 +187,13 @@ img{-webkit-user-drag:none}
 #zoom{position:fixed;inset:0;z-index:12;pointer-events:none;background:rgba(6,6,5,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .22s}
 #zoom.on{opacity:1}
 #zoom img{position:fixed;border-radius:4.75%/3.4%;box-shadow:0 30px 80px -20px #000;transform-origin:0 0;will-change:transform}
+.imp{display:flex;gap:6px}
+.imp input{flex:1;min-width:0}
+.imp button{flex:none;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#1f1e1c;color:var(--ink);font:500 15px Inter,sans-serif}
+.imp button svg{width:22px;height:22px;fill:currentColor;display:block}
+#dImp:empty{display:none}
+#dImp a{color:var(--acc)}
+#cam.qr #camBar{display:none}
 .moreB{grid-column:1/-1;min-height:44px;border-radius:22px;border:1px solid #3a3836;background:none;color:var(--ink);font:500 14px Inter,sans-serif}
 #cardV{margin:4px 0 30px}
 #cardV .lbl span{white-space:nowrap;flex:1;text-align:right}
@@ -276,15 +283,17 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 #fxc{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
 .shard{position:absolute;margin:0;pointer-events:none;will-change:transform,opacity}
 .shard>.qzIn{margin:0;max-width:none}
-#heat{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(130% 60% at 50% 112%,rgba(255,110,30,.5),rgba(255,60,10,.16) 45%,transparent 72%)}
+#heat{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(140% 75% at 50% 115%,rgba(255,120,30,.75),rgba(255,60,10,.3) 45%,transparent 75%);animation:heatF .18s steps(2) infinite alternate}
+@keyframes heatF{to{filter:brightness(1.25) saturate(1.2)}}
+#flash{position:fixed;inset:0;z-index:29;pointer-events:none;background:radial-gradient(circle at 50% 80%,rgba(255,230,170,.9),rgba(255,120,40,.4) 40%,transparent 75%)}
 #qzQ.qm::before,#qzQ.qm::after{transition:opacity .7s;opacity:0}
-#qzR.fin{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%);margin:0;animation:rise .8s ease-out both}
+#qzR.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));margin:0;animation:fade .6s ease-out both}
+#qzR.fin q{display:block;max-width:30em;margin:4px 0 2px;font:italic 19px/1.4 "EB Garamond",Georgia,serif;color:#d8d1c4;quotes:none;text-align:center}
 #qzR.fin em{font-size:34px}
 .qzCard{margin:0;text-align:center}
 .qzCard img{display:block;width:min(52vw,230px);margin:0 auto;aspect-ratio:488/680;border-radius:4.75%/3.4%;box-shadow:0 24px 60px -16px #000;background:#222}
 .qzCard figcaption{margin-top:8px;color:var(--mute);font:500 12px Inter,sans-serif}
 #qzR .qzCard{margin-top:16px;animation:rise .6s .1s ease-out both}
-#qzR.fin{top:46%}
 .qzCard.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;animation:qcIn .35s cubic-bezier(.2,.8,.2,1) both}
 .qzCard.pop.out{animation:qcOut .26s ease-in forwards}
 @keyframes qcIn{from{opacity:0;transform:translate(-50%,-44%) scale(.9)}}
@@ -347,6 +356,27 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 @keyframes gsh{to{background-position:-220% 0}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.gfS .tw{display:none}.gfH,.gfL>div,.gfI,.gfG,.mRay,.mFr>div,#qzQ.slide{animation:none}.gfM{display:none}}
+/* ---------- iPad & Computer: mehr Platz nutzen ---------- */
+@media (min-width:900px){
+ .wrap,header{max-width:1180px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px}
+ .dock{left:max(16px,calc(50% - 420px));right:max(16px,calc(50% - 420px));bottom:16px;border:1px solid var(--line);border-radius:24px;padding-bottom:12px}
+ body{padding-bottom:130px}
+ .fdBox{width:min(900px,100%)}
+ .fdR{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+ .fdG.typ{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+ #cardV{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:12px 36px;align-items:start}
+ #cardV #cvI{grid-row:1/4;width:100%;margin:0}
+ #cardV #cvN{text-align:left;margin:6px 0 4px}
+ #cardV .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+ .in{max-width:760px}
+ #pv .in{max-width:980px}
+ .qzIn{max-width:720px}
+ #vbar{bottom:120px}
+}
+@media (min-width:1200px){
+ .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
 @media print{#goldF,#mFx,#qz,#fxc,#heat,#fA{display:none!important}}
 #heard{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:7;background:#161514;border:1px solid var(--line);padding:10px 16px;border-radius:22px;font-size:15px;max-width:calc(100% - 32px);text-align:center}
 
@@ -376,7 +406,16 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 .ib:hover i{border-color:var(--ink)}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib.go i{background:var(--ink);color:#0a0a0a;border-color:var(--ink)}
-.pager{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--mute)}
+.pager{display:block;margin-top:14px;font-size:13px;color:var(--mute)}
+.pgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pgh strong{color:var(--ink);font:600 15px Inter,sans-serif}
+.pgx{background:none;border:0;border-bottom:1px solid var(--mute);color:var(--mute);font:500 13px Inter,sans-serif;padding:0;min-height:30px}
+.pgs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.pgc{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 4px;border-radius:10px;border:1px solid var(--line);background:#1a1918;color:var(--mute);font:600 12px Inter,sans-serif}
+.pgc.on{border-color:var(--acc);color:var(--ink);box-shadow:0 0 0 1px var(--acc)}
+.pgi{display:flex;gap:2px}
+.pgi img,.pgi i{display:block;width:26px;height:36px;border-radius:2px;object-fit:cover;background:#2a2826}
+.pgc.add{justify-content:center;min-width:62px;font:400 24px Inter,sans-serif;color:var(--ink)}
 .pager b{color:var(--ink);font-weight:600;min-width:3.2em;text-align:center;white-space:nowrap}
 .pager em{font-style:normal;white-space:nowrap}
 .pager .sp{flex:1}
@@ -538,7 +577,10 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  <ul class="dl" id="dl"></ul>
  <form class="f" id="df">
   <strong style="font:800 20px var(--head);text-transform:uppercase">Deck hinzufügen</strong>
-  <input id="dName" placeholder="Name, z. B. Lenas Krenko" required>
+  <div class="imp"><input id="dUrl" type="url" inputmode="url" autocomplete="off" placeholder="Link von Archidekt oder Moxfield" aria-label="Deck-Link"><button type="button" id="dUrlGo">Laden</button><button type="button" id="dQr" aria-label="QR-Code oder Link mit der Kamera scannen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></button></div>
+ <p class="note" id="dImp"></p>
+ <p class="hint" style="margin-top:-4px">Oder von Hand: Name und Kartenliste eintragen.</p>
+ <input id="dName" placeholder="Name, z. B. Lenas Krenko" required>
   <textarea id="dList" placeholder="1 Krenko, Mob Boss&#10;1 Goblin Instigator&#10;1 Smothering Tithe&#10;…" required></textarea>
   <p class="hint">In Archidekt: Deck öffnen, Export, Text kopieren und hier einfügen. Funktioniert auch mit Moxfield und anderen Listen.</p>
   <button class="main">Speichern und heute spielen</button>
@@ -799,13 +841,30 @@ let micMode="",folded=scrollY>30,lastY=scrollY,foldAt=0;
 function fold(on){if(folded===on)return;folded=on;foldAt=Date.now();placeMic()}
 let inProbe=null;
 function insetL(){if(!inProbe){inProbe=document.createElement("div");inProbe.style.cssText="position:fixed;left:0;top:0;height:0;width:env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none";document.body.append(inProbe)}return inProbe.offsetWidth}
+function dustBurst(r,cols){
+ const cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width/2,n=Math.round(40+R0*1.2);
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*R0;emit({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:Math.cos(a)*rnd(.4,2.4)+rnd(.2,1),vy:Math.sin(a)*rnd(.4,2)-rnd(.4,1.6),ay:-.01,drag:.97,wob:rnd(0,.6),life:rnd(500,1000),size:rnd(1.4,3.2),col:cols[Math.random()*cols.length|0]})}
+ fxGo();
+}
+function dustGather(r,cols){
+ const cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width*.9;
+ for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,d=R0*rnd(.8,1.4),life=rnd(380,520),fr=life/16.67;emit({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:-Math.cos(a)*d/fr,vy:-Math.sin(a)*d/fr,life,size:rnd(1.2,2.6),col:cols[Math.random()*cols.length|0],fin:true})}
+ fxGo();
+}
 function placeMic(){
  const m=$("mic"),cb=$("camBtn"),open=["pv","dk","vs","ap","cq","cam","dq","qz","fd"].some(i=>!$(i).hidden);
  const fb=$("fdB"),typing=$("dock").classList.contains("typing");m.hidden=open||(typing&&folded);cb.hidden=fb.hidden=open||(typing&&folded);if(open)return;
  folded=scrollY>30;const corner=folded;$("hero").classList.toggle("gone",corner);
  const r=$("hero").getBoundingClientRect();
  const mode=corner?"c":"h";
- if(mode!==micMode&&micMode){[m,cb,fb].forEach(e=>{e.classList.add("anim");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("anim"),420)})}
+ if(mode!==micMode&&micMode&&!still.matches){
+  // Mikro & Symbole zerfallen zu Staub und setzen sich am neuen Platz wieder zusammen
+  const els=[m,cb,fb],old=els.map(e=>e.hidden?null:e.getBoundingClientRect());
+  requestAnimationFrame(()=>els.forEach((e,i)=>{if(e.hidden)return;const o=old[i],n=e.getBoundingClientRect();
+   if(o&&o.width)dustBurst(o,i===0?["#ff9a4d","#f36a24","#ffd6a3"]:["#d8d1c4","#8d877d"]);
+   if(n.width)dustGather(n,i===0?["#ff9a4d","#ffd6a3"]:["#d8d1c4"]);
+   e.animate([{opacity:0,scale:.3,filter:"blur(8px)"},{opacity:1,scale:1,filter:"blur(0px)"}],{duration:460,delay:140,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}));
+ }
  micMode=mode;
  let x,y,s;const big=innerHeight<540&&innerWidth>innerHeight?.72:1;
  $("dock").classList.toggle("fold",corner);$("dock").classList.toggle("hasq",!$("qX").hidden);
@@ -1151,8 +1210,8 @@ function amount(c,t){
  const again=!spell&&/whenever|at the beginning|\{t\}|landfall|each (upkeep|end step|combat)/i.test(oracle);
  if(!m)return 3;
  const n=m[1].toLowerCase(),v=numE[n]||(/^\d+$/.test(n)?+n:null);
- if(v)return again?Math.max(v,3):v;
- if(n==="x")return spell?2:3;
+ if(v)return v;
+ if(n==="x")return 3;
  return 3;
 }
 async function deckPlan(d){
@@ -1201,7 +1260,7 @@ async function deckForge(d){
  $("dk").hidden=true;$("dq").hidden=false;placeMic();
  dqPlan=await deckPlan(d);
  if(!dqPlan.length){$("dqS").textContent="In diesem Deck erzeugt keine Karte Tokens.";return}
- $("dqS").textContent="Feste Zahlen aus dem Kartentext, X-Zauber 2, wiederkehrende Effekte 3. Hier anpassen:";
+ $("dqS").textContent="Anzahl wie auf der Karte angegeben, bei X oder „that many“ 3. Hier anpassen:";
  dqDraw();
 }
 $("dqBack").onclick=()=>{$("dq").hidden=true;placeMic()};
@@ -1218,6 +1277,34 @@ const findDeck=q=>{q=q.toLowerCase().replace(/[.?!]+$/,"").trim();return decks.f
 const tokenCache={};
 let dtok={};try{dtok=JSON.parse(localStorage.getItem("tf-dtok")||"{}")||{}}catch(e){}
 const dKey=d=>d.cards.join("|").length+":"+d.cards.slice(0,40).join("|");
+// ---------- Deck per Link (Archidekt / Moxfield) ----------
+// Beide Seiten haben keine offizielle API für Browser-Apps. Klappt der direkte Abruf nicht, hilft der Text-Export.
+async function importDeckUrl(raw){
+ const url=String(raw||"").trim(),msg=(t,link)=>{const P=$("dImp");P.textContent=t;if(link){P.append(" ");const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.textContent="Deck öffnen";P.append(a)}};
+ let m,deck=null,site="";
+ try{
+  if(m=url.match(/archidekt\.com\/(?:api\/)?decks\/(\d+)/i)){site="Archidekt";msg("Lade Deck von Archidekt …");
+   const j=await (await fetch(`https://archidekt.com/api/decks/${m[1]}/`)).json();
+   const cards=(j.cards||[]).filter(c=>!(c.categories||[]).some(x=>/maybe|sideboard|considering/i.test(x))).map(c=>c.card?.oracleCard?.name||c.card?.oracleCard?.faces?.[0]?.name).filter(Boolean);
+   deck={name:j.name||"Archidekt-Deck",cards}}
+  else if(m=url.match(/moxfield\.com\/decks\/([\w-]+)/i)){site="Moxfield";msg("Lade Deck von Moxfield …");
+   const j=await (await fetch(`https://api2.moxfield.com/v3/decks/all/${m[1]}`)).json(),bd=j.boards||{};
+   const cards=["commanders","companions","mainboard"].flatMap(k=>Object.values(bd[k]?.cards||{}).map(x=>x.card?.name)).filter(Boolean);
+   deck={name:j.name||"Moxfield-Deck",cards}}
+  else{msg("Bitte einen Deck-Link von archidekt.com oder moxfield.com einfügen.");return false}
+ }catch(e){deck=null}
+ if(!deck||!deck.cards.length){msg(`${site} lässt den direkten Abruf aus der App nicht zu. So geht's: Deck öffnen → Export → Text kopieren und unten in die Kartenliste einfügen.`,url);$("dName").focus();return false}
+ const cards=[...new Set(deck.cards)].slice(0,250),name=String(deck.name).slice(0,60);
+ const ex=decks.find(d=>d.name===name&&d.cards.join("|")===cards.join("|"));
+ if(ex)ex.today=true;else decks.push({id:"d"+Date.now(),name,today:true,cards});
+ save();renderDecks();renderToday();setToday(true);$("dUrl").value="";
+ msg(`„${name}“ hinzugefügt (${cards.length} Karten). Die Tokens stehen jetzt unter „Heute am Tisch“, mit „Alle forgen“.`);
+ return true;
+}
+$("dUrlGo").onclick=()=>importDeckUrl($("dUrl").value);
+$("dUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();importDeckUrl($("dUrl").value)}});
+$("dUrl").addEventListener("paste",()=>setTimeout(()=>{if(/archidekt|moxfield/i.test($("dUrl").value))importDeckUrl($("dUrl").value)},50));
+$("dQr").onclick=()=>{$("dk").hidden=true;openCam("qr")};
 async function deckTokens(d){
  if(tokenCache[d.id])return tokenCache[d.id];
  const sv=dtok[d.id];if(sv&&sv.k===dKey(d)&&Array.isArray(sv.items))return tokenCache[d.id]=sv.items;
@@ -1471,7 +1558,7 @@ function fdDraw(){
  N.textContent=(FD.load?"lädt … ":"")+(list.length?`${list.length} Token${list.length>1?"s":""}`:FD.load?"":"Keine passenden Tokens")+(list.length&&!FD.typ?" · antippen zum Auswählen":"");
  list.slice(0,FD.typ?120:36).forEach(c=>{const it=toItem(c);if(!it)return;const b=document.createElement("button");b.type="button";
   const im=document.createElement("img");im.src=it.thumb;im.alt="";im.loading="lazy";const t=document.createElement("span");t.textContent=label(it);b.append(im,t);
-  b.onclick=()=>{closeFd();pick(applyPref(it))};Rr.append(b)});
+  b.onclick=()=>{closeFd();pick(applyPref(it))};holdZoom(b,it);Rr.append(b)});
 }
 async function fdPick(pt){
  FD.pt=pt;FD.col=FD.typ=null;
@@ -1551,7 +1638,7 @@ const I={
 let artSlot=null;
 function choose(k,o){replacing=k;sel=o?[o]:[];folded=false;$("pv").hidden=true;$("arts").hidden=true;scrollTo(0,0);micMode="";mark();$("dtxt").textContent=`Neuen Token für Platz ${k+1} antippen oder sagen.`}
 function openPv(){setSheets([[sel[0]||null,sel[1]||sel[0]||null]]);showPv()}
-function showPv(){$("printed").textContent="";$("arts").hidden=true;artSlot=null;$("pv").hidden=false;scrollTo(0,0);$("pv").scrollTop=0;drawPv()}
+function showPv(){$("printed").textContent="";$("arts").hidden=true;artSlot=null;$("pv").hidden=false;scrollTo(0,0);$("pv").scrollTop=0;drawPv();placeMic()}
 // Verdeckte Überraschungs-Karte (eigene Gestaltung)
 const MYST="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d87a"/><stop offset=".5" stop-color="#a8781f"/><stop offset="1" stop-color="#f0cf6a"/></linearGradient><radialGradient id="b" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#3a2a12"/><stop offset="1" stop-color="#0e0b07"/></radialGradient></defs><rect width="630" height="880" rx="30" fill="#0b0a08"/><rect x="22" y="22" width="586" height="836" rx="20" fill="url(#b)" stroke="url(#g)" stroke-width="6"/><rect x="44" y="44" width="542" height="792" rx="12" fill="none" stroke="url(#g)" stroke-opacity=".45" stroke-width="2"/><text x="315" y="520" text-anchor="middle" font-family="Georgia,serif" font-size="330" fill="url(#g)">?</text><text x="315" y="680" text-anchor="middle" font-family="Georgia,serif" font-size="40" letter-spacing="6" fill="#e9c86a">ÜBERRASCHUNG</text></svg>');
 const hid=x=>x&&x.mystery&&!$("pvRv").checked;
@@ -1586,14 +1673,18 @@ function drawPv(){
  });
  $("doPrint").disabled=!slots[0]&&!slots[1];
  $("doPrint").querySelector("small").textContent=sheets.length>1?`${sheets.length} Postkarten drucken`:"jetzt drucken";
+ // Übersicht aller vorbereiteten Postkarten mit Miniaturen
  const pg=$("pager");pg.innerHTML="";
- const pb=(t,fn,dis,lab)=>{const b=document.createElement("button");b.className="pb";b.textContent=t;b.disabled=!!dis;b.onclick=fn;if(lab)b.setAttribute("aria-label",lab);pg.append(b)};
  const go=i=>{cur=i;slots=sheets[cur];artSlot=null;$("arts").hidden=true;drawPv()};
- if(sheets.length>1){pb("‹",()=>go(cur-1),cur===0,"vorherige Postkarte");const t=document.createElement("b");t.textContent=`${cur+1} / ${sheets.length}`;pg.append(t);pb("›",()=>go(cur+1),cur===sheets.length-1,"nächste Postkarte")}
- const sp=document.createElement("span");sp.className="sp";pg.append(sp);
- const em=document.createElement("em");em.textContent=sheets.length>1?"Postkarten":"Weitere Postkarte";pg.append(em);
- if(sheets.length>1)pb("−",()=>{sheets.splice(cur,1);go(Math.max(0,cur-1))},false,"diese Postkarte entfernen");
- pb("+",()=>{sheets.splice(cur+1,0,[...slots]);go(cur+1)},false,"Postkarte hinzufügen");
+ const hd=document.createElement("div");hd.className="pgh";
+ const ti=document.createElement("strong");ti.textContent=sheets.length>1?`Postkarte ${cur+1} von ${sheets.length}`:"1 Postkarte";hd.append(ti);
+ if(sheets.length>1){const rm=document.createElement("button");rm.type="button";rm.className="pgx";rm.textContent="Diese entfernen";rm.onclick=()=>{sheets.splice(cur,1);go(Math.max(0,cur-1))};hd.append(rm)}
+ const st=document.createElement("div");st.className="pgs";st.setAttribute("role","tablist");
+ sheets.forEach((sh,i)=>{const b=document.createElement("button");b.type="button";b.className="pgc"+(i===cur?" on":"");b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===cur));b.setAttribute("aria-label",`Postkarte ${i+1}`);
+  const im=document.createElement("span");im.className="pgi";sh.forEach(x=>{if(x){const g=document.createElement("img");g.src=hid(x)?MYST:(x.thumb||x.src);g.alt="";im.append(g)}else im.append(document.createElement("i"))});
+  const nb=document.createElement("b");nb.textContent=i+1;b.append(im,nb);b.onclick=()=>go(i);st.append(b)});
+ const ad=document.createElement("button");ad.type="button";ad.className="pgc add";ad.textContent="+";ad.setAttribute("aria-label","Postkarte hinzufügen");ad.onclick=()=>{sheets.splice(cur+1,0,[...slots]);go(cur+1)};st.append(ad);
+ pg.append(hd,st);requestAnimationFrame(()=>st.querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"}));
  glow(slots.filter(Boolean));
 }
 // lange drücken = Artworks
@@ -1794,6 +1885,15 @@ function fxDust(parts){
 // 2 · In Flammen aufgehen
 function fxBurn(parts){
  const heat=document.createElement("div");heat.id="heat";document.body.append(heat);
+ // Feuerwand vom unteren Rand, Funkenregen, Hitzeflackern und Beben
+ const fl=document.createElement("div");fl.id="flash";document.body.append(fl);fl.animate([{opacity:0},{opacity:.85,offset:.08},{opacity:0}],{duration:700,easing:"ease-out"}).onfinish=()=>fl.remove();
+ $("qz").animate([{transform:"translate(0,0)"},{transform:"translate(-4px,2px)"},{transform:"translate(3px,-3px)"},{transform:"translate(-2px,2px)"},{transform:"translate(2px,1px)"},{transform:"translate(0,0)"}],{duration:900,iterations:2});
+ const t0=performance.now(),W=innerWidth,H=innerHeight;
+ FX.hooks.push((now,k)=>{const e=now-t0;if(e>2600)return false;const pw=e<1800?1:1-(e-1800)/800,n=Math.ceil(W/14*k*pw);
+  for(let i=0;i<n;i++){const x=rnd(-20,W+20);emit({x,y:H+rnd(0,30),vx:rnd(-.6,.6),vy:rnd(-7,-2.6),ay:-.03,drag:.985,wob:rnd(.3,1.4),life:rnd(700,1400),size:rnd(40,96),grow:-.55,add:true,a:rnd(.35,.65),sp:f=>f<.12?"core":f<.5?"flame":"red"});
+   if(Math.random()<.18)emit({x,y:H-rnd(0,40),vx:rnd(-1.5,1.5),vy:rnd(-9,-4),ay:.02,wob:rnd(.6,2),life:rnd(1200,2400),size:rnd(2.5,5.5),add:true,sp:"core"});
+   if(Math.random()<.05)emit({x,y:H*.55,vx:rnd(-.4,.4),vy:rnd(-1.6,-.6),life:rnd(1600,2600),size:rnd(50,110),grow:1.4,sp:"smoke",a:.35})}
+  return true});
  heat.animate([{opacity:0},{opacity:1,offset:.3},{opacity:.85,offset:.7},{opacity:0}],{duration:2800,easing:"ease-in-out",fill:"forwards"}).onfinish=()=>heat.remove();
  return Promise.all(parts.map(el=>{
   const r=el.getBoundingClientRect();
@@ -1921,9 +2021,15 @@ async function answer(btn,n){
   if(qz!==me||$("qz").hidden)return;
   qz.state="end";
   const R=$("qzR");R.innerHTML="";const em=document.createElement("em");em.textContent={dust:"Zu Staub zerfallen.",burn:"In Flammen aufgegangen.",shatter:"Zerschmettert."}[kind];
-  const sm=document.createElement("small");sm.textContent=`Es war ${qz.cur.speaker}`+(qz.cur.demo?"":` · aus „${qz.cur.card}“`);R.append(em,sm);R.className="fin";
+  const qq=document.createElement("q");qq.textContent=qz.cur.quote;
+  const sm=document.createElement("small");sm.textContent=`Es war ${qz.cur.speaker}`+(qz.cur.demo?"":` · aus „${qz.cur.card}“`);R.append(em,qq,sm);R.className="fin";
   const src=await Promise.race([quoteImg(qz.cur),sleep(1500).then(()=>"")]);
-  if(src&&qz===me&&qz.state==="end")R.append(qzCardEl(src,qz.cur.card));
+  if(src&&qz===me&&qz.state==="end"){
+   // Text rutscht weich nach oben, die Karte erscheint darunter in der Mitte
+   const kids=[...R.children],before=kids.map(c=>c.getBoundingClientRect().top);
+   const cd=qzCardEl(src,qz.cur.card);R.append(cd);
+   kids.forEach((c,i)=>{const d=before[i]-c.getBoundingClientRect().top;if(d)c.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:650,easing:"cubic-bezier(.2,.8,.2,1)"})});
+  }
   setTimeout(()=>{if(qz===me&&qz.state==="end")closeQuiz()},src?5200:3600);
  }
 }
@@ -2070,7 +2176,9 @@ let camStream=null,ocr=null,scanning=false,camBusy=false,camTimer=null,lastTxt="
 const typeWords=new Set([...Object.values(de),...favs.map(f=>f.toLowerCase().split(" ")[0])]);
 const loadScript=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.append(sc)});
 const camS=t=>{$("camS").textContent=t};
-async function openCam(){
+let camMode="name",qrN=0;
+async function openCam(mode){
+ camMode=mode==="qr"?"qr":"name";$("cam").classList.toggle("qr",camMode==="qr");
  $("cam").hidden=false;$("camR").hidden=true;lastTxt="";placeMic();camS("Kamera startet …");
  if(!navigator.mediaDevices?.getUserMedia){camS("Kamera ist hier nicht verfügbar.");return}
  try{
@@ -2079,11 +2187,13 @@ async function openCam(){
  }catch(e){camS("Kein Kamerazugriff. Bitte in den Einstellungen erlauben.");return}
  if(!ocr){
   camS("Texterkennung lädt … beim ersten Mal ein paar Sekunden");
-  try{if(!window.Tesseract)await loadScript(TESS);ocr=await Tesseract.createWorker("eng");await ocr.setParameters({tessedit_pageseg_mode:"7"})}
-  catch(e){camS("Texterkennung konnte nicht geladen werden.");return}
+  try{if(!window.Tesseract)await loadScript(TESS);ocr=await Tesseract.createWorker("eng")}
+  catch(e){if(camMode!=="qr"){camS("Texterkennung konnte nicht geladen werden.");return}}
  }
+ try{await ocr?.setParameters({tessedit_pageseg_mode:camMode==="qr"?"11":"7"})}catch(e){}
+ if(camMode==="qr"&&!window.BarcodeDetector&&!window.jsQR){try{await loadScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js")}catch(e){}}
  if($("cam").hidden)return;
- camS("Namenszeile der Karte in den roten Rahmen halten");scanning=true;loop();
+ camS(camMode==="qr"?"QR-Code oder Deck-Link ins Bild halten":"Namenszeile der Karte in den roten Rahmen halten");scanning=true;loop();
 }
 function loop(){if(!scanning)return;if(!camBusy)tick();camTimer=setTimeout(loop,650)}
 function grab(){
@@ -2097,9 +2207,24 @@ function grab(){
  for(let i=0;i<d.length;i+=4){let g=.3*d[i]+.59*d[i+1]+.11*d[i+2];g=Math.max(0,Math.min(255,(g-128)*1.5+128));d[i]=d[i+1]=d[i+2]=g}
  ctx.putImageData(im,0,0);return cv;
 }
+// QR-Code oder geschriebener Deck-Link (Archidekt/Moxfield) im ganzen Bild
+async function tickQr(){
+ const v=$("camV");if(!v.videoWidth)return;
+ const k=Math.min(1,1100/v.videoWidth),cv=document.createElement("canvas");cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);
+ const ctx=cv.getContext("2d",{willReadFrequently:true});ctx.drawImage(v,0,0,cv.width,cv.height);
+ let url=null;
+ if(window.BarcodeDetector){try{const r=await new BarcodeDetector({formats:["qr_code"]}).detect(cv);if(r[0])url=r[0].rawValue}catch(e){}}
+ if(!url&&window.jsQR){const d=ctx.getImageData(0,0,cv.width,cv.height);const r=jsQR(d.data,cv.width,cv.height,{inversionAttempts:"attemptBoth"});if(r)url=r.data}
+ if(!url&&ocr&&(qrN++%3===0)){const t=((await ocr.recognize(cv)).data.text||"").replace(/\s+/g,"");const m=t.match(/(archidekt\.com\/decks\/\d+|moxfield\.com\/decks\/[\w-]{6,})/i);if(m)url="https://"+m[1]}
+ if(url&&scanning){
+  if(!/archidekt|moxfield/i.test(url)){camS("Das ist kein Archidekt- oder Moxfield-Link");return}
+  scanning=false;navigator.vibrate?.(30);closeCam();$("dk").hidden=false;placeMic();$("dUrl").value=url;importDeckUrl(url);
+ }
+}
 async function tick(){
  camBusy=true;
  try{
+  if(camMode==="qr"){await tickQr();return}
   const cv=grab();if(!cv)return;
   const raw=(await ocr.recognize(cv)).data.text||"";
   const t=raw.replace(/[^A-Za-zÀ-ÿ',\- ]/g," ").split(/\s+/).filter(w=>w.length>1).join(" ").trim();
@@ -2194,7 +2319,8 @@ function showHit(h){
 function closeCam(){
  scanning=false;hitId++;clearTimeout(camTimer);
  camStream?.getTracks().forEach(t=>t.stop());camStream=null;$("camV").srcObject=null;
- $("cam").hidden=true;placeMic();
+ const wasQr=camMode==="qr";camMode="name";$("cam").classList.remove("qr");
+ $("cam").hidden=true;if(wasQr&&$("dk").hidden&&$("pv").hidden)$("dk").hidden=false;placeMic();
 }
 $("camBtn").onclick=openCam;$("camX").onclick=closeCam;
 
