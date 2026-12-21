@@ -96,6 +96,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 .fdCu{grid-column:1/-1;display:flex;align-items:center;gap:6px;border:1px solid var(--acc);border-radius:12px;padding:2px 4px}
 .fdCu input{width:100%;min-width:0;height:42px;border:0;background:none;color:var(--ink);font:700 18px Inter,sans-serif;text-align:center;padding:0}
 .fdCu input:focus{outline:0;background:rgba(255,255,255,.06);border-radius:6px}
+.fdCu .fdX{background:none;border:1px solid var(--acc);color:var(--ink)}
 .fdCu button{border:0;background:var(--acc);color:#0a0a0a;border-radius:8px;height:38px;padding:0 18px;font:600 14px Inter,sans-serif;flex:none}
 .pip{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
 .fdW{grid-column:1/-1;margin-top:8px;font:500 14px Inter,sans-serif!important}
@@ -250,6 +251,8 @@ img{-webkit-user-drag:none}
 @keyframes sheen{to{background-position:300% 0}}
 .gfH{inset:var(--st) 0 0 0;border-radius:var(--grt) var(--grt) var(--gr) var(--gr);box-shadow:inset 0 0 14px 1px rgba(255,226,140,.5),inset 0 0 50px 6px rgba(233,187,76,.2),inset 0 0 150px 24px rgba(233,187,76,.08);animation:breathe 6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.5}}
+.gfS .tw{opacity:0;animation:twk 7s ease-in-out infinite}
+@keyframes twk{0%,82%,100%{opacity:0;transform:scale(.3)}88%{opacity:1;transform:scale(1)}94%{opacity:0;transform:scale(.5) rotate(30deg)}}
 #gfHit{pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;display:flex;align-items:flex-end;justify-content:center}
 #gfHit span{transform:translateY(100%);padding:6px 12px;border-radius:14px;background:rgba(20,18,14,.92);border:1px solid #6e5320;color:#f3d87a;font:500 12px Inter,sans-serif;white-space:nowrap;opacity:0;transition:opacity .3s}
 #goldF.ex #gfHit span{opacity:1}
@@ -277,6 +280,15 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 #qzQ.qm::before,#qzQ.qm::after{transition:opacity .7s;opacity:0}
 #qzR.fin{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%);margin:0;animation:rise .8s ease-out both}
 #qzR.fin em{font-size:34px}
+.qzCard{margin:0;text-align:center}
+.qzCard img{display:block;width:min(52vw,230px);margin:0 auto;aspect-ratio:488/680;border-radius:4.75%/3.4%;box-shadow:0 24px 60px -16px #000;background:#222}
+.qzCard figcaption{margin-top:8px;color:var(--mute);font:500 12px Inter,sans-serif}
+#qzR .qzCard{margin-top:16px;animation:rise .6s .1s ease-out both}
+#qzR.fin{top:46%}
+.qzCard.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;animation:qcIn .35s cubic-bezier(.2,.8,.2,1) both}
+.qzCard.pop.out{animation:qcOut .26s ease-in forwards}
+@keyframes qcIn{from{opacity:0;transform:translate(-50%,-44%) scale(.9)}}
+@keyframes qcOut{to{opacity:0;transform:translate(-50%,-56%) scale(.95)}}
 /* Druck-Schmiede */
 #fA{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:20px;background:radial-gradient(90% 45% at 50% 105%,rgba(255,90,20,.4),transparent 70%),rgba(10,8,6,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:fade .3s ease-out;cursor:pointer}
 #fA.out{animation:fadeOut .45s ease-in forwards}
@@ -334,7 +346,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 #mFx.climax .mTx small{animation:rise .8s 1.2s ease-out both}
 @keyframes gsh{to{background-position:-220% 0}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.gfH,.gfL>div,.gfI,.gfG,.mRay,.mFr>div,#qzQ.slide{animation:none}.gfM{display:none}}
+@media(prefers-reduced-motion:reduce){.gfS .tw{display:none}.gfH,.gfL>div,.gfI,.gfG,.mRay,.mFr>div,#qzQ.slide{animation:none}.gfM{display:none}}
 @media print{#goldF,#mFx,#qz,#fxc,#heat,#fA{display:none!important}}
 #heard{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:7;background:#161514;border:1px solid var(--line);padding:10px 16px;border-radius:22px;font-size:15px;max-width:calc(100% - 32px);text-align:center}
 
@@ -548,7 +560,7 @@ const cardHex={W:"#e8e2cf",U:"#3d6fb3",B:"#3a3340",R:"#b3402c",G:"#3f7a3a",C:"#9
 const demoMap={"krenko, mob boss":["Goblin"],"goblin instigator":["Goblin"],"beetleback chief":["Goblin"],"smothering tithe":["Treasure"],"dockside extortionist":["Treasure"],"tireless tracker":["Clue"],"bitterblossom":["Faerie Rogue"],"avenger of zendikar":["Plant"],"divine visitation":["Angel"],"academy manufactor":["Clue","Food","Treasure"],"raise the alarm":["Soldier"],"grave titan":["Zombie"]};
 let sel=[],slots=[null,null],offline=false,replacing=null;
 let sheets=[slots],cur=0;
-function setSheets(list){sheets=list.map(p=>[p[0]||null,p[1]||p[0]||null]);cur=0;slots=sheets[0]}
+function setSheets(list){sheets=list.map(p=>[p[0]||null,p[1]===null&&p[0]&&p[0].mystery?null:(p[1]||p[0]||null)]);cur=0;slots=sheets[0]}
 let pref={},recent=[];
 try{const m=JSON.parse(localStorage.getItem("tf-pref")||"null");if(m){pref=m.pref||{};recent=m.recent||[]}}catch(e){}
 function remember(it,used){
@@ -965,7 +977,15 @@ async function randomTokens(kind,n,p,m){
  }
  return out;
 }
+// eine einzelne geheime Karte bleibt allein (zweiter Platz leer), sonst wird aufgefüllt
+const pairUpM=seq=>{const pr=[];for(let i=0;i<seq.length;i+=2)pr.push([seq[i],seq[i+1]||(seq[i].mystery?null:seq[i])]);return pr};
 const pairUp=seq=>{const pr=[];for(let i=0;i<seq.length;i+=2)pr.push([seq[i],seq[i+1]||seq[i]]);return pr};
+// zufällige Tokens für einen Teil der Anfrage: Anzahl (Standard 1), Kreatur/Nicht-Kreatur, Farbe, Typ, Stärke, Modi
+async function randomPart(part){
+ const t=part.toLowerCase(),m=mods(t),vn=voiceNums(t),n=vn.n||1;
+ const p=parseVoice(strip(vn.rest).replace(/spielstein\w*|marken?\b/g," "));if(vn.pt)p.pt=vn.pt;
+ return randomTokens(m.kind,n,p,m);
+}
 async function voiceRandom(text,m){
  const t=text.toLowerCase(),vn=voiceNums(t),n=vn.n||2;
  const kind=/nicht[\s-]*kreatur|nichtkreatur|keine?n?\s+kreatur/.test(t)?"non":/kreatur/.test(t)?"creature":"";
@@ -980,14 +1000,16 @@ async function voice(text){
  const dm=text.match(/\balle\s+(?:tokens?|marken)\s+(?:von|vom|aus|für)\s+(?:dem\s+|meinem\s+)?(?:deck\s+)?(.+)$/i)||text.match(/\bdeck\s+(.+?)\s+(?:komplett\s+)?forgen\b/i);
  if(dm){const d=findDeck(dm[1]);if(d){vbHide();deckForge(d);return}}
  const m=mods(text);RND.lastIndex=0;
- if(RND.test(text)){RND.lastIndex=0;return voiceRandom(text,m)}
- RND.lastIndex=0;
  const vm=text.match(/\btokens?\s+(?:von|vom|der|from|of|für)\s+(.{3,})$/i);
  if(vm){vbHide();const nm=vm[1].replace(/[.?!]+$/,"").trim();$("q").value=nm;$("qX").hidden=false;showCardTokens(nm);return}
  const parts=text.split(/\s+(?:und|and|plus|sowie)\s+|\s*[&+,]\s*/i).map(x=>x.trim()).filter(Boolean).slice(0,3);
  vb(`„${text}“ · suche …`,"busy");
  const res=[];let dymAlts=null;
  for(const part of parts){
+  // „zufällig/random“ gilt nur für diesen Teil
+  RND.lastIndex=0;
+  if(RND.test(part)){RND.lastIndex=0;const its=await randomPart(part);res.push({part,n:its.length,list:its,clear:!!its.length,random:true});continue}
+  RND.lastIndex=0;
   const v=voiceNums(part),n=v.n,clean=strip(v.rest);
   // nur „Nichtkreatur-Spielstein“ (ohne Typ) → Auswahl aller Nicht-Kreatur-Tokens
   if(m.kind==="non"&&!v.pt&&!parseVoice(clean).types.length&&parts.length===1){
@@ -1028,15 +1050,17 @@ async function voice(text){
   if(miss.length)setTimeout(()=>vbMsg(`„${miss.map(x=>x.part).join("“, „")}“ nicht erkannt`,3800),300);
   const one=x=>anyMod(m)?x.list[0]:applyPref(x.list[0]);
   if(replacing!==null){slots[replacing]=one(found[0]);replacing=null;showPv();return}
-  const seq=[];found.forEach(x=>{const it=one(x),k=Math.min(8,x.n||(found.length===1?2:1));for(let i=0;i<k;i++)seq.push(it)});
-  sel=[...new Set(seq)];setSheets(pairUp(seq));showPv();mark();return;
+  const seq=[];found.forEach(x=>{if(x.random){seq.push(...x.list);return}const it=one(x),k=Math.min(8,x.n||(found.length===1?2:1));for(let i=0;i<k;i++)seq.push(it)});
+  if(seq.some(x=>x.mystery))$("pvRv").checked=false;
+  sel=[...new Set(seq.filter(x=>!x.mystery))];setSheets(pairUpM(seq));showPv();mark();return;
  }
  // eindeutig → direkt in die Druckvorschau
  if(!miss.length&&res.every(x=>x.clear)){
   const one=x=>anyMod(m)?x.list[0]:applyPref(x.list[0]);
   if(replacing!==null){slots[replacing]=one(res[0]);replacing=null;showPv();return}
-  const seq=[];res.forEach(x=>{const it=one(x),k=Math.min(8,x.n||(res.length===1?2:1));for(let i=0;i<k;i++)seq.push(it)});
-  sel=[...new Set(seq)];setSheets(pairUp(seq));showPv();mark();return;
+  const seq=[];res.forEach(x=>{if(x.random){seq.push(...x.list);return}const it=one(x),k=Math.min(8,x.n||(res.length===1?2:1));for(let i=0;i<k;i++)seq.push(it)});
+  if(seq.some(x=>x.mystery))$("pvRv").checked=false;
+  sel=[...new Set(seq.filter(x=>!x.mystery))];setSheets(pairUpM(seq));showPv();mark();return;
  }
  // sonst Auswahl anzeigen
  searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
@@ -1416,7 +1440,7 @@ function fdBtn(box,html,fn,dis,label){const b=document.createElement("button");b
 function fdDraw(){
  const C=$("fdC"),S=$("fdS");C.innerHTML="";S.innerHTML="";
  const crumb=(t,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=t+"  ×";b.setAttribute("aria-label",t+" ändern");b.onclick=fn;C.append(b)};
- if(FD.pt)crumb(FD.pt,()=>{FD.pt=FD.col=FD.typ=null;FD.cards=[];fdDraw()});
+ if(FD.pt)crumb(FD.pt==="non"?"Nicht-Kreatur":FD.pt==="*/*"?"X/X":FD.pt,()=>{FD.pt=FD.col=FD.typ=null;FD.cards=[];fdDraw()});
  if(FD.col)crumb(FD.col==="3"?"3+ Farben":FD.col.length===1?MN[FD.col]:FD.col.split("").map(x=>MN[x]).join("/"),()=>{FD.col=FD.typ=null;fdDraw()});
  if(FD.typ)crumb(FD.typ,()=>{FD.typ=null;fdDraw()});
  const T=t=>{const p=document.createElement("p");p.className="fdT";p.textContent=t;S.append(p)};
@@ -1425,7 +1449,8 @@ function fdDraw(){
  if(!FD.pt){
   T("Welche Stärke hat der Token?");const g=G();PTS.forEach(x=>fdBtn(g,esc(x),()=>fdPick(x)));
   const cu=fdBtn(g,"?/?",()=>{cu.replaceWith(f)},false,"Eigene Stärke eingeben");
-  const f=document.createElement("form");f.className="fdCu";f.innerHTML='<input inputmode="text" maxlength="2" aria-label="Stärke" placeholder="X"><span>/</span><input inputmode="text" maxlength="2" aria-label="Widerstand" placeholder="X"><button type="submit">OK</button>';
+  const nc=fdBtn(g,"Nicht-Kreatur",()=>fdPick("non"),false,"Tokens ohne Stärke, zum Beispiel Treasure");nc.classList.add("fdW");
+  const f=document.createElement("form");f.className="fdCu";f.innerHTML='<input inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="Stärke" placeholder="?"><span>/</span><input inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="Widerstand" placeholder="?"><button type="button" class="fdX">X/X</button><button type="submit">OK</button>';f.querySelector(".fdX").onclick=()=>fdPick("*/*");
   setTimeout(()=>f.querySelector("input")?.focus(),30);f.onsubmit=e=>{e.preventDefault();const [a,b]=[...f.querySelectorAll("input")].map(i=>i.value.trim().toUpperCase().replace(/^X$/,"*"));if(/^(\d{1,2}|\*)$/.test(a)&&/^(\d{1,2}|\*)$/.test(b))fdPick(a+"/"+b);else f.querySelector("input").focus()};
   setTimeout(()=>{},0);
  }
@@ -1452,11 +1477,13 @@ async function fdPick(pt){
  FD.pt=pt;FD.col=FD.typ=null;
  if(FD.cache[pt]){FD.cards=FD.cache[pt];fdDraw();return}
  FD.cards=[];const id=++FD.load;fdDraw();
+ if(offline&&pt==="non"){FD.cards=["Treasure","Clue","Food","Blood","Map","Gold"].map((n,i)=>({name:n,type_line:"Token Artifact — "+n,colors:[],image_uris:{normal:fakeItem(n,1).thumb,png:fakeItem(n,1).src},oracle_id:"n"+i}));FD.load=0;fdDraw();return}
  if(offline){FD.cards=moreNames.map((n,i)=>({name:n,type_line:"Token Creature — "+n,colors:[["W"],["U"],["B"],["R"],["G"],[],["W","U"],["B","R"],["R","G","W"],["G","W"]][i%10],power:pt.split("/")[0],toughness:pt.split("/")[1],image_uris:{normal:fakeItem(n,1,undefined,pt).thumb,png:fakeItem(n,1,undefined,pt).src},oracle_id:"f"+i}));FD.load=0;fdDraw();return}
- const [p,t]=pt.split("/");
- let url=`${API}/cards/search?q=${encodeURIComponent(`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
- try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all.flatMap(faces).filter(f=>faceMatch(f,null,[p,t]));fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
- if(FD.load!==id)return;all=all.flatMap(faces).filter(f=>faceMatch(f,null,[p,t]));FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
+ const non=pt==="non",[p,t]=non?[null,null]:pt.split("/");
+ const keep=c=>non?faceMatch(c,null,null,"non"):faceMatch(c,null,[p,t]);
+ let url=`${API}/cards/search?q=${encodeURIComponent(non?"t:token -t:creature -t:emblem game:paper":`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
+ try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all.flatMap(faces).filter(keep);fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
+ if(FD.load!==id)return;all=all.flatMap(faces).filter(keep);FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
 }
 
 // ---------- Live-Vorschläge: Karte antippen → ihre Tokens ----------
@@ -1835,7 +1862,7 @@ function parseQuote(c){
  if(!m)return null;
  const speaker=m[1].split(/,|\(/)[0].trim(),quote=f.slice(0,m.index).trim().replace(/^["“„«]+|["”“»]+$/g,"");
  if(!quote||quote.length>220||speaker.length<3||speaker.length>32||/^the |^\w+ proverb/i.test(speaker))return null;
- return {quote,speaker,card:c.name};
+ return {quote,speaker,card:c.name,img:(c.image_uris||c.card_faces?.[0]?.image_uris||{}).normal||""};
 }
 async function fetchQ(hard){
  const k=hard?"hard":"easy",x=qpTake(k);if(x)return x;
@@ -1864,13 +1891,22 @@ async function openQuiz(){
  showQ(q);
 }
 function closeQuiz(){$("qz").hidden=true;qz.state="";fxClean();placeMic()}
+// Karte zum Zitat holen (ältere gespeicherte Zitate haben noch kein Bild)
+async function quoteImg(q){
+ if(!q||q.demo)return "";if(q.img)return q.img;
+ try{const c=await sf(API+"/cards/named?exact="+encodeURIComponent(q.card),null,true);return (c.image_uris||c.card_faces?.[0]?.image_uris||{}).normal||""}catch(e){return ""}
+}
+function qzCardEl(src,name){const f=document.createElement("figure");f.className="qzCard";const im=document.createElement("img");im.src=src;im.alt=name;const c=document.createElement("figcaption");c.textContent=name;f.append(im,c);return f}
 async function answer(btn,n){
  if(qz.state!=="ask")return;qz.state="wait";
  const ok=n===qz.cur.speaker;
  [...$("qzA").children].forEach(b=>{if(b.textContent===qz.cur.speaker)b.classList.add("right");else if(b===btn)b.classList.add("wrong");else b.classList.add("dim")});
  if(ok){
   qz.streak++;[...$("qzP").children].forEach((d,i)=>d.classList.toggle("on",i<qz.streak));
-  await sleep(750);
+  // kurz die Karte zeigen, von der das Zitat stammt
+  const cur=qz.cur,src=await Promise.race([quoteImg(cur),sleep(1200).then(()=>"")]);
+  if(src&&!$("qz").hidden){const f=qzCardEl(src,cur.card);f.classList.add("pop");$("qz").append(f);await sleep(1900);f.classList.add("out");await sleep(260);f.remove()}
+  else await sleep(750);
   if(qz.streak>=3){closeQuiz();mythicWin();return}
   const q=await qz.next;if($("qz").hidden)return;
   if(!q){closeQuiz();return}
@@ -1886,7 +1922,9 @@ async function answer(btn,n){
   qz.state="end";
   const R=$("qzR");R.innerHTML="";const em=document.createElement("em");em.textContent={dust:"Zu Staub zerfallen.",burn:"In Flammen aufgegangen.",shatter:"Zerschmettert."}[kind];
   const sm=document.createElement("small");sm.textContent=`Es war ${qz.cur.speaker}`+(qz.cur.demo?"":` · aus „${qz.cur.card}“`);R.append(em,sm);R.className="fin";
-  setTimeout(()=>{if(qz===me&&qz.state==="end")closeQuiz()},3600);
+  const src=await Promise.race([quoteImg(qz.cur),sleep(1500).then(()=>"")]);
+  if(src&&qz===me&&qz.state==="end")R.append(qzCardEl(src,qz.cur.card));
+  setTimeout(()=>{if(qz===me&&qz.state==="end")closeQuiz()},src?5200:3600);
  }
 }
 $("qz").addEventListener("click",e=>{if(e.target.closest("#qzA button"))return;if(qz.state==="ask"||qz.state==="end"||qz.state==="load")closeQuiz()});
@@ -1903,14 +1941,20 @@ function foil(){
  x.putImageData(im,0,0);foilURL=c.toDataURL();document.documentElement.style.setProperty("--foil",`url(${foilURL})`);return foilURL;
 }
 // Krone nach Vorbild Legendary-Rahmen: Stufe, Kerbe, weiter Bogen, Spitze in der Mitte
-const crownD=(cx,hw,T,e,D)=>`M${cx-hw-10} 0V${T+1}C${cx-hw} ${T+1} ${cx-hw+2} ${e} ${cx-hw+10} ${e}A7 7 0 0 1 ${cx-hw+24} ${e}C${cx-hw*.55} ${e+2} ${cx-hw*.35} ${D} ${cx} ${D}C${cx+hw*.35} ${D} ${cx+hw*.55} ${e+2} ${cx+hw-24} ${e}A7 7 0 0 1 ${cx+hw-10} ${e}C${cx+hw-2} ${e} ${cx+hw} ${T+1} ${cx+hw+10} ${T+1}V0Z`;
-const crownE=(cx,hw,T,e,D)=>crownD(cx,hw,T,e,D).replace(/^M[^V]+V[\d.]+/,`M${cx-hw-10} ${T+1}`).replace(/V0Z$/,"");
+// Krone nach Vorbild Legendary-Rahmen: Stufe, Kerbe, weiter Bogen und eine Spitze in der Mitte – alles eine Form
+const crownD=(cx,hw,T,e,D,tab=0)=>`M${cx-hw-10} 0V${T+1}C${cx-hw} ${T+1} ${cx-hw+2} ${e} ${cx-hw+10} ${e}A7 7 0 0 1 ${cx-hw+24} ${e}C${cx-hw*.55} ${e+2} ${tab?cx-tab-26:cx-hw*.35} ${tab?D-16:D} ${cx-tab} ${D}${tab?`L${cx} ${D+tab*.62}L${cx+tab} ${D}`:""}C${tab?cx+tab+26:cx+hw*.35} ${tab?D-16:D} ${cx+hw*.55} ${e+2} ${cx+hw-24} ${e}A7 7 0 0 1 ${cx+hw-10} ${e}C${cx+hw-2} ${e} ${cx+hw} ${T+1} ${cx+hw+10} ${T+1}V0Z`;
+const crownE=(cx,hw,T,e,D,tab=0)=>crownD(cx,hw,T,e,D,tab).replace(/^M[^V]+V[\d.]+/,`M${cx-hw-10} ${T+1}`).replace(/V0Z$/,"");
 function crownSVG(id,cx,hw,T,e,D,tab){
- const t=tab?`<path d="M${cx-tab} ${D-2}L${cx+tab} ${D-2}L${cx} ${D+tab*.6}Z" fill="url(#${id})"/><path d="M${cx-tab} ${D-1}L${cx} ${D+tab*.6}L${cx+tab} ${D-1}" fill="none" stroke="#24180a" stroke-width="1.5"/><path d="M${cx-tab*.62} ${D}L${cx+tab*.62} ${D}L${cx} ${D+tab*.38}Z" fill="#1b1308"/><path d="M${cx-tab*.3} ${D+1.5}L${cx} ${D+tab*.3}" stroke="#fff1c4" stroke-opacity=".5"/>`:"";
- return `<path d="${crownD(cx,hw,T,e,D)}" fill="url(#${id})"/><path d="${crownE(cx,hw,T,e,D)}" fill="none" stroke="#24180a" stroke-width="2"/><path d="${crownE(cx,hw,T,e,D)}" transform="translate(0,-2.5)" fill="none" stroke="#fff3c4" stroke-opacity=".45" stroke-width=".8"/>${t}`;
+ const g=tab?`<path d="M${cx-tab*.5} ${D+1.6}L${cx+tab*.5} ${D+1.6}L${cx} ${D+tab*.43}Z" fill="#1b1308" stroke="#e9c86a" stroke-opacity=".55" stroke-width=".8"/><path d="M${cx-tab*.26} ${D+3}L${cx-tab*.06} ${D+tab*.26}" stroke="#fff6d6" stroke-opacity=".6" stroke-width="1" stroke-linecap="round"/>`:"";
+ return `<path d="${crownD(cx,hw,T,e,D,tab)}" fill="url(#${id})"/><path d="${crownE(cx,hw,T,e,D,tab)}" fill="none" stroke="#24180a" stroke-width="2" stroke-linejoin="round"/><path d="${crownE(cx,hw,T,e,D,tab)}" transform="translate(0,-2.5)" fill="none" stroke="#fff3c4" stroke-opacity=".45" stroke-width=".8" stroke-linejoin="round"/>${g}`;
 }
-const foilPat=(id,s)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}"><image href="${foil()}" width="${s}" height="${s}" preserveAspectRatio="none"/><animateTransform attributeName="patternTransform" type="translate" values="0 0;48 26;0 0" dur="22s" repeatCount="indefinite"/></pattern>`;
+const foilPat=(id,s)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}"><image href="${foil()}" width="${s}" height="${s}" preserveAspectRatio="none"/><animateTransform attributeName="patternTransform" type="translate" values="0 0;90 46;30 90;0 0" dur="16s" repeatCount="indefinite"/></pattern>`;
 const rr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
+// funkelnde Glanzpunkte auf dem Goldrahmen
+function twinkles(W,H,Y,T,cx,D){
+ const pts=[[cx-60,Y+T*.6],[cx+52,Y+T*.6],[T/2,Y+H*.22],[W-T/2,Y+H*.38],[T/2,Y+H*.66],[W-T/2,Y+H*.8],[W*.3,H-T/2],[W*.72,H-T/2],[cx,Y+D+6]];
+ return pts.map(([x,y],i)=>`<g class="tw" style="animation-delay:${(i*1.37)%7}s;transform-origin:${x}px ${y}px"><path d="M${x} ${y-7}L${x+1.4} ${y-1.4}L${x+7} ${y}L${x+1.4} ${y+1.4}L${x} ${y+7}L${x-1.4} ${y+1.4}L${x-7} ${y}L${x-1.4} ${y-1.4}Z" fill="#fffbe8"/><circle cx="${x}" cy="${y}" r="2.2" fill="#fff"/></g>`).join("");
+}
 let saProbe=null;
 function drawFrame(){
  const g=$("goldF"),svg=g.querySelector(".gfS");if(!svg||g.hidden)return;
@@ -1921,9 +1965,9 @@ function drawFrame(){
  const ring=rr2(0,Y,W,h,rt,rb)+inner(0);
  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
  const hb=g.querySelector("#gfHit");if(hb)Object.assign(hb.style,{left:cx-hw+"px",top:Y+"px",width:2*hw+"px",height:D+18+"px"});
- svg.innerHTML=`<defs>${foilPat("gfP",300)}<linearGradient id="gfL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H*.35}"><stop offset=".44" stop-color="#fff8de" stop-opacity="0"/><stop offset=".5" stop-color="#fff8de" stop-opacity=".3"/><stop offset=".56" stop-color="#fff8de" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="${-W*1.2} 0;${W*1.2} 0" dur="12s" repeatCount="indefinite"/></linearGradient></defs>
+ svg.innerHTML=`<defs>${foilPat("gfP",300)}<linearGradient id="gfL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H*.35}"><stop offset=".44" stop-color="#fff8de" stop-opacity="0"/><stop offset=".5" stop-color="#fff8de" stop-opacity=".55"/><stop offset=".56" stop-color="#fff8de" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="${-W*1.2} 0;${W*1.2} 0" dur="7s" repeatCount="indefinite"/></linearGradient></defs>
 ${Y?`<rect width="${W}" height="${Y+1}" fill="#0c0b09"/>`:""}<path fill-rule="evenodd" fill="url(#gfP)" d="${ring}"/><path d="${inner(0)}" fill="none" stroke="#24180a" stroke-width="2"/><path d="${inner(2.5)}" fill="none" stroke="#fff3c4" stroke-opacity=".4" stroke-width=".8"/><path d="${inner(-5)}" fill="none" stroke="#e9c86a" stroke-opacity=".35"/>
-<g transform="translate(0,${Y})" class="gfCr">${crownSVG("gfP",cx,hw,T,e,D,22)}<path fill="url(#gfL)" d="${crownD(cx,hw,T,e,D)}"/></g><path fill-rule="evenodd" fill="url(#gfL)" d="${ring}"/>`;
+<g transform="translate(0,${Y})" class="gfCr">${crownSVG("gfP",cx,hw,T,e,D,22)}<path fill="url(#gfL)" d="${crownD(cx,hw,T,e,D,22)}"/></g><path fill-rule="evenodd" fill="url(#gfL)" d="${ring}"/>${twinkles(W,H,Y,T,cx,D)}`;
 }
 function goldFrame(){
  const g=$("goldF");if(g.dataset.b)return;g.dataset.b=1;
