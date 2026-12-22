@@ -194,6 +194,17 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 #dImp:empty{display:none}
 #dImp a{color:var(--acc)}
 #cam.qr #camBar{display:none}
+small.src{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+small.src.press{color:var(--acc)}
+#srcV{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:center;background:rgba(6,6,5,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .22s}
+#srcV.on{opacity:1}#srcV.out{opacity:0}
+#srcV .sr{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(20px,calc(50vw - min(36vw,170px)));scrollbar-width:none}
+#srcV figure{flex:none;margin:0;scroll-snap-align:center;text-align:center;transform:scale(.92);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#srcV.on figure{transform:none}
+#srcV img{display:block;width:min(72vw,340px);aspect-ratio:488/680;border-radius:4.75%/3.4%;box-shadow:0 26px 70px -18px #000;background:#222;-webkit-touch-callout:none}
+#srcV figcaption{margin-top:10px;color:var(--ink);font:500 14px Inter,sans-serif}
+#srcV .sh{text-align:center;color:var(--mute);font-size:13px;margin:8px 0 0}
+#srcV .sx{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--ink);font:400 24px/1 Inter,sans-serif}
 .moreB{grid-column:1/-1;min-height:44px;border-radius:22px;border:1px solid #3a3836;background:none;color:var(--ink);font:500 14px Inter,sans-serif}
 #cardV{margin:4px 0 30px}
 #cardV .lbl span{white-space:nowrap;flex:1;text-align:right}
@@ -1058,7 +1069,7 @@ async function candidates(text,m,pt){
  return {p,list:[]};
 }
 async function randomTokens(kind,n,p,m){
- let q="t:token -t:emblem game:paper"+(kind==="creature"?" t:creature":kind==="non"?" -t:creature":"")+(m.funny?" st:funny":"");
+ let q="t:token -t:emblem -t:dungeon game:paper"+(kind==="creature"?" t:creature":kind==="non"?" -t:creature":"")+(m.funny?" st:funny":"");
  if(p.types.length)q+=" "+p.types.filter(x=>x.length>1).map(x=>`(t:${x} or name:"${x}")`).join(" ");
  if(p.pt)q+=` pow=${p.pt[0]} tou=${p.pt[1]}`;if(p.cols.length)q+=` c=${p.cols.join("")}`;
  const out=[],seen=new Set();
@@ -1066,6 +1077,7 @@ async function randomTokens(kind,n,p,m){
  for(let i=0;i<n*4&&out.length<n;i++){
   let c;try{c=await sf(API+"/cards/random?q="+encodeURIComponent(q),null,true)}catch(e){break}
   if(!c||c.object==="error")break;
+  if(/dungeon/i.test(c.type_line||""))continue;
   const fs=faces(c),ok=fs.filter(f=>faceMatch(f,p.types,p.pt,kind)),f=(ok.length?ok:[fs[0]])[Math.random()*(ok.length||1)|0],it=toItem(f),k=(f.illustration_id||c.id)+(f._face||"");if(it&&!seen.has(k)){seen.add(k);out.push({...it,mystery:true})}
  }
  return out;
@@ -1099,12 +1111,12 @@ async function voice(text){
  vb(`„${text}“ · suche …`,"busy");
  const res=[];let dymAlts=null;
  for(const part of parts){
-  // Dungeons/Undercity direkt per Name oder Wort („Dungeon“, „Verlies“, „Initiative“ …)
-  {const dg=await dungeonMatch(part);if(dg&&dg.length){res.push({part,n:null,list:dg,clear:dg.length===1,title:dg.length>1?"Dungeons":null});continue}}
-  // „zufällig/random“ gilt nur für diesen Teil
+  // „zufällig/random“ gilt nur für diesen Teil (nur echte Tokens, keine Dungeons)
   RND.lastIndex=0;
   if(RND.test(part)){RND.lastIndex=0;const its=await randomPart(part);res.push({part,n:its.length,list:its,clear:!!its.length,random:true});continue}
   RND.lastIndex=0;
+  // Dungeons/Undercity direkt per Name oder Wort („Dungeon“, „Verlies“, „Initiative“ …)
+  {const dg=await dungeonMatch(part);if(dg&&dg.length){res.push({part,n:null,list:dg,clear:dg.length===1,title:dg.length>1?"Dungeons":null});continue}}
   const v=voiceNums(part),n=v.n,clean=strip(v.rest);
   // nur „Nichtkreatur-Spielstein“ (ohne Typ) → Auswahl aller Nicht-Kreatur-Tokens
   if(m.kind==="non"&&!v.pt&&!parseVoice(clean).types.length&&parts.length===1){
@@ -1202,7 +1214,7 @@ function dungeons(){
  })().catch(()=>{dgP=null;return []});
  return dgP;
 }
-function dungeonsFor(oracle){const o=(oracle||"").toLowerCase(),n=[];if(/venture into the dungeon|venture into|complete[ds]? a dungeon/.test(o))n.push(0,1,2);if(/\binitiative\b/.test(o))n.push(3);return n}
+function dungeonsFor(oracle){const o=(oracle||"").toLowerCase(),n=new Set();if(/venture into the dungeon|complete[ds]? a dungeon/.test(o))[0,1,2].forEach(i=>n.add(i));if(/venture into undercity|\binitiative\b/.test(o))n.add(3);return [...n]}
 async function dungeonItems(idx){if(!idx.length)return [];const all=await dungeons();return idx.map(i=>all.find(d=>d.name===DUNGEONS[i])).filter(Boolean)}
 // Suchtext → passende Dungeons (Name, „Undercity/Initiative“ oder allgemein „Dungeon/Verlies“)
 async function dungeonMatch(text){
@@ -1285,6 +1297,7 @@ async function deckPlan(d){
  try{
   if(offline)throw 0;
   const cards=await collection(d.cards.map(name=>({name})));
+  cards.forEach(c=>{const u=c.image_uris||c.card_faces?.[0]?.image_uris||{};if(u.normal){const v={thumb:u.normal,src:u.large||u.normal};dqImg[c.name]=v;if(c.card_faces?.[0]?.name)dqImg[c.card_faces[0].name]=v}});
   const ids=[...new Set(cards.flatMap(c=>(c.all_parts||[]).filter(p=>p.component==="token").map(p=>p.id)))];
   const toks=ids.length?await collection(ids.map(id=>({id}))):[];
   const byId=Object.fromEntries(toks.map(t=>[t.id,t]));
@@ -1297,19 +1310,46 @@ async function deckPlan(d){
  }
  return [...map.values()].sort((a,b)=>b.n-a.n);
 }
-let dqPlan=[];
+let dqPlan=[],dqImg={};
 function paperWarn(n){
  const w=[];
  if(n>36)w.push(`${n} Postkarten: Eine Farbkassette reicht für 36 Drucke. Zwischendurch Kassette und Papier wechseln.`);
  else if(n>18)w.push(`${n} Postkarten: Das Papierfach des Selphy fasst etwa 18 Blatt. Zwischendurch Papier nachlegen.`);
  return w;
 }
+// Gedrückt halten → Aktion (ohne Textmarkierung, auch mit Touch)
+function holdOpen(el,fn){
+ let t=null,x0=0,y0=0,md=false;const go=(x,y)=>{x0=x;y0=y;clearTimeout(t);el.classList.add("press");t=setTimeout(()=>{t=null;el.classList.remove("press");navigator.vibrate?.(10);fn()},420)};
+ const stop=()=>{clearTimeout(t);t=null;el.classList.remove("press")};
+ el.addEventListener("touchstart",e=>{const p=e.touches[0];go(p.clientX,p.clientY)},{passive:true});
+ el.addEventListener("touchmove",e=>{const p=e.touches[0];if(Math.hypot(p.clientX-x0,p.clientY-y0)>8)stop()},{passive:true});
+ ["touchend","touchcancel"].forEach(v=>el.addEventListener(v,stop));
+ el.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"){md=true;go(e.clientX,e.clientY)}});
+ ["pointerup","pointerleave"].forEach(v=>el.addEventListener(v,e=>{if(e.pointerType!=="touch"&&md){md=false;stop()}}));
+ el.addEventListener("contextmenu",e=>e.preventDefault());
+}
+// Ursprungskarten aus dem Deck, mehrere seitlich durchscrollbar
+function openSrc(names){
+ document.getElementById("srcV")?.remove();window.getSelection?.().removeAllRanges();
+ const v=document.createElement("div");v.id="srcV";v.setAttribute("role","dialog");v.setAttribute("aria-label","Ursprungskarten");
+ const x=document.createElement("button");x.type="button";x.className="sx";x.textContent="×";x.setAttribute("aria-label","Schließen");
+ const row=document.createElement("div");row.className="sr";
+ names.forEach(n=>{const f=document.createElement("figure"),im=document.createElement("img"),c=document.createElement("figcaption"),d=dqImg[n]||(offline?{thumb:fakeItem(n,0).thumb}:null);
+  im.alt=n;if(d)im.src=d.src||d.thumb;c.textContent=n;f.append(im,c);row.append(f)});
+ const hint=document.createElement("p");hint.className="sh";hint.textContent=names.length>1?`${names.length} Karten · seitlich wischen`:"";
+ v.append(x,row,hint);document.body.append(v);
+ const close=()=>{v.classList.add("out");setTimeout(()=>v.remove(),220)};
+ x.onclick=close;let armed=false;v.addEventListener("pointerdown",()=>armed=true);v.addEventListener("click",e=>{if(armed&&(e.target===v||e.target===row))close()});
+ addEventListener("keydown",function k(e){if(e.key==="Escape"){close();removeEventListener("keydown",k)}});
+ requestAnimationFrame(()=>v.classList.add("on"));
+}
 function dqDraw(){
  const L=$("dqL");L.innerHTML="";
  dqPlan.forEach(e=>{
   const li=document.createElement("li"),i=document.createElement("img");i.src=e.it.thumb;i.alt="";
   const nm=document.createElement("span");nm.className="nm";nm.textContent=label(e.it);
-  const sm=document.createElement("small");sm.textContent=[...e.src].slice(0,2).join(", ")+(e.src.size>2?` +${e.src.size-2}`:"");nm.append(sm);
+  const sm=document.createElement("small");sm.className="src";sm.textContent=[...e.src].slice(0,2).join(", ")+(e.src.size>2?` +${e.src.size-2}`:"");sm.setAttribute("aria-label","Ursprungskarten zeigen: "+[...e.src].join(", "));nm.append(sm);
+  holdOpen(sm,()=>openSrc([...e.src]));
   const st=document.createElement("span");st.className="stp";
   const b=(t,fn,lab)=>{const x=document.createElement("button");x.type="button";x.textContent=t;x.setAttribute("aria-label",lab);x.onclick=fn;return x};
   const v=document.createElement("b");v.textContent=e.n;
