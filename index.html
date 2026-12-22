@@ -492,12 +492,15 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  .sl{display:block;width:100%;font:500 12px Inter,sans-serif;font-style:normal;color:var(--mute);margin-bottom:2px}#pv .foot{grid-area:f;margin-top:14px}#printed{grid-area:n}#arts{grid-area:a}
 }
 #print{display:none}
+#printed .sendB{display:block;width:100%;margin:2px 0 8px;padding:14px 16px;border-radius:14px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink);font:600 16px Inter,sans-serif}
 @media print{
  @page{size:148mm 100mm;margin:0}
  html,body{background:#fff!important;padding:0}#bgfx,header,.wrap,.dock,.sheet,#mic,#glow,#heard,#camBtn,#flv,#goldF,#mFx{display:none!important}
  #print{display:block}
  #print .pg{display:flex;gap:4mm;justify-content:center;align-items:center;width:148mm;height:100mm;break-after:page;page-break-after:always;overflow:hidden}
  #print .pg:last-child{break-after:auto;page-break-after:auto}
+ #print .pg.img{display:block;gap:0}#print .pg.img img{display:block;width:148mm;height:100mm}
+ .ios #print .pg.img{width:auto;height:auto;text-align:center}.ios #print .pg.img img{width:auto;height:auto;max-width:100%;max-height:64mm;margin:0 auto}
  #print .pc{position:relative;width:63mm;height:88mm;flex:none}#print .gcF{position:absolute;inset:0;width:63mm;height:88mm}#print .pc img{width:63mm;height:88mm;display:block}
 }
 @media(prefers-reduced-motion:reduce){.tok img,#mic.anim,.pslot{transition:none}#mic.on::after{animation:none;opacity:.8}#mic.on,.vw i{animation:none}}
@@ -660,7 +663,7 @@ const sideItems=(cards,types,pt,kind)=>{const out=[];cards.forEach(c=>{const fs=
 function toItem(c){
  const u=c.image_uris||c.card_faces?.[0]?.image_uris||{};if(!u.normal)return null;
  const pt=c.power!=null?c.power+"/"+c.toughness:"";
- const tok=/token/i.test(c.layout||"")||/\b(Token|Dungeon)\b/.test(c.type_line||c.card_faces?.[0]?.type_line||"");
+ const tok=/token/i.test(c.layout||"")||/\bToken\b|^Dungeon\b/.test(c.type_line||c.card_faces?.[0]?.type_line||"");
  return {name:c.name,pt,colors:c.colors||c.card_faces?.[0]?.colors||[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,ot:(c.oracle_text||c.card_faces?.[0]?.oracle_text||"").length,...(tok?{}:{proxy:true,artist:c.artist||"",set:(c.set||"").toUpperCase(),cn:c.collector_number||""})};
 }
 // Reguläre Karten tragen unten immer den Hinweis PROXY
@@ -1207,8 +1210,8 @@ function dungeons(){
  if(dgP)return dgP;
  dgP=(async()=>{
   if(offline)return DUNGEONS.map(n=>({...fakeItem(n,0),dungeon:true}));
-  const d=(await sf(`${API}/cards/search?q=${encodeURIComponent("t:dungeon")}&unique=prints&include_extras=true&order=released&dir=desc`,null,true)).data||[];
-  const by={};d.forEach(c=>{const it=toItem(c);if(it&&!by[c.name])by[c.name]={...it,dungeon:true}});
+  const d=(await sf(`${API}/cards/search?q=${encodeURIComponent("t:dungeon -t:planeswalker -t:creature")}&unique=prints&include_extras=true&order=released&dir=desc`,null,true)).data||[];
+  const by={};d.filter(c=>/^Dungeon\b/.test(c.type_line||"")).forEach(c=>{const it=toItem(c);if(it&&!by[c.name])by[c.name]={...it,dungeon:true}});
   const out=DUNGEONS.map(n=>by[n]).filter(Boolean);Object.values(by).forEach(x=>{if(!out.includes(x))out.push(x)});
   if(!out.length)throw 0;return out;
  })().catch(()=>{dgP=null;return []});
@@ -1676,7 +1679,7 @@ async function fdPick(pt){
  if(offline){FD.cards=moreNames.map((n,i)=>({name:n,type_line:"Token Creature — "+n,colors:[["W"],["U"],["B"],["R"],["G"],[],["W","U"],["B","R"],["R","G","W"],["G","W"]][i%10],power:pt.split("/")[0],toughness:pt.split("/")[1],image_uris:{normal:fakeItem(n,1,undefined,pt).thumb,png:fakeItem(n,1,undefined,pt).src},oracle_id:"f"+i}));FD.load=0;fdDraw();return}
  const non=pt==="non",[p,t]=non?[null,null]:pt.split("/");
  const keep=c=>non?(/dungeon/i.test(c.type_line||"")||faceMatch(c,null,null,"non")):faceMatch(c,null,[p,t]);
- let url=`${API}/cards/search?q=${encodeURIComponent(non?"(t:token -t:creature -t:emblem) or t:dungeon":`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
+ let url=`${API}/cards/search?q=${encodeURIComponent(non?"(t:token -t:creature -t:emblem) or (t:dungeon -t:planeswalker -t:creature)":`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
  try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all.flatMap(faces).filter(keep);fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
  if(FD.load!==id)return;all=all.flatMap(faces).filter(keep);FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
 }
@@ -1865,6 +1868,28 @@ function forgeFx(pair,n){
   at(END+1750,finish);
  });
 }
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const loadCI=(src,cors)=>new Promise((ok,no)=>{const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function svgImg(svg,w,h){svg=svg.replace("<svg ",`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" `);const u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));try{return await loadCI(u)}finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}}
+// Eine Postkarte (148×100 mm, 300 dpi) mit zwei Karten in 63×88 mm als JPEG
+async function postcardBlob(pair){
+ const W=1748,H=1181,mm=W/148,cw=Math.round(63*mm),ch=Math.round(88*mm),gap=Math.round(4*mm);
+ const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
+ const x0=Math.round((W-2*cw-gap)/2),y0=Math.round((H-ch)/2),gold=goldOn();
+ for(let k=0;k<2;k++){const it=pair[k],X=x0+k*(cw+gap);
+  x.drawImage(await loadCI(it.src,true),X,y0,cw,ch);
+  if(gold)x.drawImage(await svgImg(goldCard(),630,880),X,y0,cw,ch);
+  if(it.proxy){const pw=cw*.92,ph=pw*42/600;x.drawImage(await svgImg(proxyTag(it),600,42),X+cw*.04,y0+ch*.99-ph,pw,ph)}
+ }
+ return await new Promise((ok,no)=>{try{c.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.95)}catch(e){no(e)}});
+}
+function sendBtn(files){
+ const p=$("printed");p.textContent="";
+ const b=document.createElement("button");b.type="button";b.className="sendB";b.textContent=files.length>1?`${files.length} Postkarten an den Drucker`:"Postkarte an den Drucker";
+ b.onclick=()=>navigator.share({files}).catch(()=>{});
+ const t=document.createElement("span");t.textContent="Im Teilen-Menü „Drucken“ oder die SELPHY-App wählen.";p.append(b,t);
+}
+if(isIOS)document.documentElement.classList.add("ios");
 $("doPrint").onclick=()=>{
  sheets=sheets.filter(p=>p[0]||p[1]).map(p=>[p[0]||p[1],p[1]||p[0]]);
  if(!sheets.length)return;cur=Math.min(cur,sheets.length-1);slots=sheets[cur];drawPv();
@@ -1872,9 +1897,23 @@ $("doPrint").onclick=()=>{
  if(w.length&&warnOk!==sheets.length){warnOk=sheets.length;$("printed").textContent=w[0]+" Nochmal auf Forge tippen zum Drucken.";$("doPrint").querySelector("small").textContent="trotzdem drucken";return}
  warnOk=0;
  sheets.flat().reverse().forEach(x=>remember(x,true));renderRecent();
+ const jobs=Promise.all(sheets.map(postcardBlob)).catch(()=>null);
  $("print").innerHTML=sheets.map(([a,b])=>`<div class="pg">${[a,b].map(x=>`<div class="pc"><img src="${esc(x.src)}">${goldOn()?goldCard():""}${proxyTag(x)}</div>`).join("")}</div>`).join("");
- $("printed").textContent="Im Druckdialog: Selphy, Postkarte, „ohne Rand“ aus.";
- forgeFx(slots.map((x,i)=>x||slots[1-i]).map(x=>hid(x)?{...x,src:MYST}:x),sheets.length).then(()=>setTimeout(()=>{try{window.print()}catch(e){}},120));
+ $("printed").textContent=isIOS?"Postkarte wird vorbereitet …":"Im Druckdialog: Selphy, Postkarte, „ohne Rand“ aus.";
+ forgeFx(slots.map((x,i)=>x||slots[1-i]).map(x=>hid(x)?{...x,src:MYST}:x),sheets.length).then(async()=>{
+  const bl=await jobs;
+  if(bl){const urls=bl.map(b=>URL.createObjectURL(b));$("print").innerHTML=urls.map(u=>`<div class="pg img"><img src="${u}" alt=""></div>`).join("")}
+  // iPhone/iPad: Bild über das Teilen-Menü drucken – ohne A4, ohne Kopf-/Fußzeile
+  if(isIOS&&bl&&navigator.canShare){
+   const files=bl.map((b,i)=>new File([b],`Token-Forge-${i+1}.jpg`,{type:"image/jpeg"}));
+   if(navigator.canShare({files})){
+    try{await navigator.share({files});$("printed").textContent="Gesendet. Wieder drucken: unten auf den Button.";sendBtn(files);return}
+    catch(e){sendBtn(files);return}
+   }
+  }
+  $("printed").textContent="Im Druckdialog: Selphy, Postkarte, „ohne Rand“ aus.";
+  setTimeout(()=>{try{window.print()}catch(e){}},120);
+ });
 };
 
 // ---------- Lauftext mit Beispielen ----------
