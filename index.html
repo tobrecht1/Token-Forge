@@ -134,6 +134,10 @@ button{font-family:inherit;cursor:pointer}
  background:linear-gradient(to bottom,#f7a23b 0%,#ef6a22 45%,#d23a1c 100%);
  box-shadow:0 0 0 3px #0a0a0a,0 0 0 4px #4a2a1a}
 #mic.anim{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#mic.jump,#camBtn.jump,#fdB.jump,#fdB.jump *{transition:none!important}
+#hG{position:absolute;left:0;top:0;width:100%;height:0;z-index:2;pointer-events:none}
+#hG .pane{position:absolute;left:0;width:100%;opacity:0;background:rgba(13,12,11,.78);-webkit-backdrop-filter:blur(18px) saturate(.7);backdrop-filter:blur(18px) saturate(.7);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 92%,transparent)}
+@media print{#hG{display:none}}
 @media print{#camBtn,#fdB,.qt{display:none!important}}
 #mic svg{width:50px;height:50px;position:relative}
 #mic::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid #ff7a2a;opacity:0}
@@ -884,7 +888,24 @@ let micMode="",folded=scrollY>30,lastY=scrollY,foldAt=0;
 function fold(on){if(folded===on)return;folded=on;foldAt=Date.now();placeMic()}
 let inProbe=null;
 function insetL(){if(!inProbe){inProbe=document.createElement("div");inProbe.style.cssText="position:fixed;left:0;top:0;height:0;width:env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none";document.body.append(inProbe)}return inProbe.offsetWidth}
-// Übergang groß ↔ klein: das Mikro zieht sich nach hinten in die Unschärfe und taucht am neuen Platz scharf wieder auf
+// Beim Wegscrollen: Mikro, Kamera und Finder stehen sofort unten in der Suchleiste.
+// An der alten Stelle bleibt ein Abbild, über das beim Scrollen eine matte Glasscheibe zieht.
+let heroAt=null,ghosts=null;
+function copyStyle(a,b){const cs=getComputedStyle(a);for(const p of cs)b.style.setProperty(p,cs.getPropertyValue(p));[...a.children].forEach((c,i)=>b.children[i]&&copyStyle(c,b.children[i]))}
+function dropGhosts(){ghosts?.remove();ghosts=null}
+function makeGhosts(els){
+ dropGhosts();if(!heroAt)return;
+ const box=document.createElement("div");box.id="hG";box.setAttribute("aria-hidden","true");
+ els.forEach((e,i)=>{if(e.hidden||!heroAt.t[i])return;const g=e.cloneNode(true);copyStyle(e,g);g.removeAttribute("id");g.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
+  Object.assign(g.style,{position:"absolute",left:"0",top:"0",transform:`translate(0px,${heroAt.sy}px) ${heroAt.t[i]}`,transition:"none",animation:"none",pointerEvents:"none",zIndex:"auto",opacity:"1"});box.append(g)});
+ const r=$("hero").getBoundingClientRect(),pane=document.createElement("div");pane.className="pane";
+ Object.assign(pane.style,{top:(r.top+scrollY-40)+"px",height:(r.height+40)+"px"});box.append(pane);
+ document.body.append(box);ghosts=box;ghostFade();
+}
+function ghostFade(){if(!ghosts)return;const p=Math.min(1,Math.max(0,(scrollY-12)/130));ghosts.lastChild.style.opacity=p.toFixed(3)}
+function swapIn(els,fade){els.forEach(e=>{if(e.hidden)return;e.classList.add("jump");if(fade)e.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out"});requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.remove("jump")))})}
+addEventListener("resize",dropGhosts);
+// (alt) Übergang groß ↔ klein: das Mikro zieht sich nach hinten in die Unschärfe und taucht am neuen Platz scharf wieder auf
 function micFx(els){
  const old=els.map(e=>e.hidden?null:e.style.transform);
  requestAnimationFrame(()=>els.forEach((e,i)=>{
@@ -914,7 +935,7 @@ function placeMic(){
  folded=scrollY>30;const corner=folded;$("hero").classList.toggle("gone",corner);
  const r=$("hero").getBoundingClientRect();
  const mode=corner?"c":"h";
- if(mode!==micMode&&micMode&&!still.matches)micFx([m,cb,fb]);
+ if(mode!==micMode&&micMode){if(corner)makeGhosts([m,cb,fb]);else dropGhosts();swapIn([m,cb,fb],corner&&!still.matches)}
  micMode=mode;
  let x,y,s;const big=innerHeight<540&&innerWidth>innerHeight?.72:1;
  $("dock").classList.toggle("fold",corner);$("dock").classList.toggle("hasq",!$("qX").hidden);
@@ -922,6 +943,7 @@ function placeMic(){
  else{const cap=$("hero").querySelector("p").offsetHeight+$("fdSp").offsetHeight+14;s=big;x=r.left+r.width/2-56;y=r.top+(r.height-cap)/2-56}
  m.style.transform=`translate(${x}px,${y}px) scale(${s})`;
  cb.classList.toggle("ic",corner);fb.classList.toggle("ic",corner);
+ if(!corner)queueMicrotask(()=>{if(micMode==="h")heroAt={sy:scrollY,t:[m.style.transform,cb.style.transform,fb.style.transform]}});
  if(corner){
   // Kamera und Finder sitzen rechts im Suchfeld (vor dem × , falls sichtbar)
   const q=$("q").getBoundingClientRect(),cy=q.top+q.height/2,ir=q.right-5-(!$("qX").hidden?38:0);
@@ -934,7 +956,7 @@ function placeMic(){
  }
 }
 let raf=0;addEventListener("scroll",()=>{
- const y=scrollY;
+ const y=scrollY;ghostFade();
  if(y>30&&!folded)fold(true);
  else if(y<=30&&folded)fold(false);
  lastY=y;
@@ -1886,7 +1908,8 @@ const BLEED=1.06;
 let pAdj=0,pLay=0;try{pAdj=+localStorage.getItem("tf-adj")||0;pLay=+localStorage.getItem("tf-lay")||0}catch(e){}
 async function postcardBlob(pair){
  const W=1748,H=1181,mm=W/148,k=(1+pAdj/100)/BLEED;
- const P=(px,py)=>[(74+(px-74)*k)*mm,(50+(py-50)*k)*mm],S=v=>v*k*mm;
+ const SHX=pLay===2?2:0; // mm nach links, nur beim Schneide-Layout
+ const P=(px,py)=>[(74+(px-SHX-74)*k)*mm,(50+(py-50)*k)*mm],S=v=>v*k*mm;
  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  x.fillStyle=pLay===1?"#000":"#fff";x.fillRect(0,0,W,H);
  let pos;
