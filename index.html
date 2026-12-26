@@ -59,13 +59,14 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 .dock .forge{width:54px;min-width:54px;height:54px;min-height:54px;padding:0;border-radius:12px;flex:none}
 .dock .forge svg{width:28px;height:28px;fill:currentColor}
 .dock .forge:disabled{opacity:.45}
-#fdSp{height:52px;flex:none}
-#fdB{position:fixed;left:0;top:0;z-index:6;height:40px;width:150px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0;border-radius:20px;border:1px solid #3a3836;background:#1c1b1a;color:var(--ink);font:500 14px Inter,sans-serif;white-space:nowrap;overflow:hidden;will-change:transform}
-#fdB svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-#fdB.ic{width:36px;height:36px;border-radius:50%;border-color:transparent;background:rgba(255,255,255,.07)}
+#fdSp{height:14px;flex:none}
+#fdB{position:fixed;left:0;top:0;z-index:6;height:56px;width:56px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;--c:#b48cff;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 17%,#161514);color:var(--c);will-change:transform}
+#fdB span{display:none}
+#fdB svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#fdB.ic{width:36px;height:36px;background:color-mix(in srgb,var(--c) 22%,#161514)}#fdB.ic svg{width:19px;height:19px}
 #fdB.ic span{display:none}
 #fdB.anim{transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s,height .4s,border-radius .4s,background .4s}
-#camBtn.ic{border-color:transparent;background:rgba(255,255,255,.07)}
+#camBtn.ic{background:color-mix(in srgb,var(--c) 22%,#161514)}
 .dock.fold:not(.typing) #q{padding-left:46px;padding-right:46px}
 .dock.fold.hasq:not(.typing) #q{padding-right:84px}
 /* Token-Finder */
@@ -164,9 +165,11 @@ button{font-family:inherit;cursor:pointer}
 .rv input{width:20px;height:20px;accent-color:var(--acc)}
 #mic[hidden]{display:none}
 @keyframes ring{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
-#camBtn{position:fixed;left:0;top:0;z-index:6;width:48px;height:48px;border-radius:50%;border:1px solid #3a3836;background:#1c1b1a;color:var(--ink);display:flex;align-items:center;justify-content:center;will-change:transform}
+#camBtn{position:fixed;left:0;top:0;z-index:6;width:56px;height:56px;border-radius:50%;--c:#5aa9ff;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 17%,#161514);color:var(--c);display:flex;align-items:center;justify-content:center;will-change:transform}
+#camBtn::after,#fdB::after{content:attr(data-l);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:7px;color:var(--mute);font:500 12px Inter,sans-serif;white-space:nowrap;pointer-events:none}
+#camBtn.ic::after,#fdB.ic::after{display:none}
 #camBtn.anim{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-#camBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#camBtn svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .qt{position:relative;display:block;width:100%;max-width:34em;margin:14px auto 0;padding:6px 8px 12px;background:none;border:0;color:#cfc8bb;text-align:center;cursor:default;min-height:5.2em;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .qt q{display:block;font:italic 18px/1.4 "EB Garamond",Georgia,serif;quotes:none;transition:color .3s}
 .qt small{display:block;margin-top:6px;font:500 12px Inter,sans-serif;color:var(--mute)}
@@ -198,6 +201,23 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 #dImp:empty{display:none}
 #dImp a{color:var(--acc)}
 #cam.qr #camBar{display:none}
+#cam.multi #camF,#cam.multi #camR{display:none}
+#camT{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:118px;flex-wrap:wrap;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+#cam.qr #camT,#cam.busy #camT{display:none}
+#camT button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:22px;border:1px solid #444;background:rgba(20,20,19,.7);color:var(--ink);font:500 14px Inter,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#camT svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cam.multi #camMulti{border-color:var(--acc);color:var(--acc)}
+#camShot{position:absolute;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35)}
+#camShot:active{background:#fff}
+#camM{position:absolute;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));top:calc(64px + env(safe-area-inset-top,0px));max-width:520px;margin:auto;display:flex;flex-direction:column;background:rgba(20,20,19,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px;padding:16px}
+#camM[hidden]{display:none}
+#camMS{margin:0 0 10px;color:var(--mute);font-size:14px}
+#camML{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+#camML li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
+#camML input{width:20px;height:20px;accent-color:var(--acc)}
+#camML small{margin-left:auto;color:var(--mute);font-size:12px}
+#camM .mb{display:flex;gap:8px;margin-top:12px}#camM .mb button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px Inter,sans-serif}
+#camM .mb .go{background:var(--acc);border-color:var(--acc);color:#0a0a0a}#camM .mb .go:disabled{opacity:.4}
 small.src{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 small.src.press{color:var(--acc)}
 #srcV{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:center;background:rgba(6,6,5,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .22s}
@@ -209,6 +229,10 @@ small.src.press{color:var(--acc)}
 #srcV figcaption{margin-top:10px;color:var(--ink);font:500 14px Inter,sans-serif}
 #srcV .sh{text-align:center;color:var(--mute);font-size:13px;margin:8px 0 0}
 #srcV .sx{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--ink);font:400 24px/1 Inter,sans-serif}
+.hbtn{display:flex;gap:18px;align-items:center}
+#lg .lg h3{margin:22px 0 6px;font:600 15px Inter,sans-serif;color:var(--ink)}
+#lg .lg p{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.5}
+#lg .lg a{color:var(--acc)}
 .moreB{grid-column:1/-1;min-height:44px;border-radius:22px;border:1px solid #3a3836;background:none;color:var(--ink);font:500 14px Inter,sans-serif}
 #cardV{margin:4px 0 30px}
 #cardV .lbl span{white-space:nowrap;flex:1;text-align:right}
@@ -483,7 +507,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  #hero p{font-size:12px}#hero strong{font-size:14px}
  .dock{min-height:62px;padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
  .forge{min-height:46px;font-size:22px}
- #fdSp{height:44px}
+ #fdSp{height:10px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
  .sheet{padding-top:calc(14px + env(safe-area-inset-top,0px))}
  #pv .in{max-width:960px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"card h" "card s" "card c" "card f" "card n" "a a";column-gap:28px;align-items:start}
@@ -528,7 +552,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 
 </head><body>
 <div id="bgfx"></div>
-<header><h1>Token Forge<i>.</i><small>Beta</small><small id="myth"></small></h1><button class="link" id="openDk">Decks</button></header>
+<header><h1>Token Forge<i>.</i><small>Beta</small><small id="myth"></small></h1><span class="hbtn"><button class="link" id="openLg" aria-label="Info und Rechtliches">Info</button><button class="link" id="openDk">Decks</button></span></header>
 <button id="flv" class="qt"><q></q><small></small></button>
 <div class="wrap">
  <div id="hero"><p><strong>Tippen und Token sagen</strong><span class="mq" aria-label="Beispiele"><span class="mqi" id="mqi"></span></span></p><div id="fdSp" aria-hidden="true"></div></div>
@@ -544,8 +568,8 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 <div id="fd" hidden role="dialog" aria-modal="true" aria-labelledby="fdH"><div class="fdBox"><div class="fdHd"><strong id="fdH">Token-Finder</strong><button id="fdX" type="button" aria-label="Schließen">×</button></div><div class="fdC" id="fdC"></div><div id="fdS"></div><p class="fdN" id="fdN" aria-live="polite"></p><div class="fdR" id="fdR"></div></div></div>
 <div class="dock" id="dock"><div id="sug" hidden role="listbox" aria-label="Vorschläge"></div><div class="dkL"><p id="dtxt"></p><div class="qW"><input id="q" placeholder="Token oder Karte suchen …" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Token oder Karte suchen"><button id="qX" type="button" aria-label="Suche zurücksetzen" hidden>×</button></div></div><button class="main forge" id="go" disabled aria-label="Forge – jetzt drucken"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="13" y="13" width="17" height="4" rx="2" transform="rotate(45 13 13)"/><path d="M5 9l7-7 7 7-3 3-2-2-4 4 2 2-3 3z"/></svg></button></div>
 <button id="mic" aria-label="Token per Sprache wählen"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.6 14.6 4v7.4a2.6 2.6 0 0 1-5.2 0V4z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" d="M5.6 9.8v1.4a6.4 6.4 0 0 0 12.8 0V9.8M12 17.6v3.2M8.2 21.2h7.6"/><path fill="currentColor" d="M3.6 10.4 5.6 8l2 2.4zM16.4 10.4 18.4 8l2 2.4z"/></svg></button>
-<button id="fdB" type="button" aria-label="Token-Finder öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg><span>Token-Finder</span></button>
-<button id="camBtn" aria-label="Karte mit der Kamera erkennen"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button>
+<button id="fdB" type="button" data-l="Finder" aria-label="Token-Finder öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3" width="10" height="14" rx="1.6"/><circle cx="15.5" cy="14.5" r="4"/><path d="M18.4 17.4 21 20"/></svg><span>Token-Finder</span></button>
+<button id="camBtn" data-l="Scannen" aria-label="Karten mit der Kamera erkennen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
 <div id="heard" hidden></div>
 <div id="vbar" hidden aria-live="polite"><div class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="vbT"></span></div>
 <div id="goldF" hidden></div>
@@ -588,8 +612,26 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  <div id="camF"><div id="camBar"></div></div>
  <p id="camS">Kamera startet …</p>
  <div id="camR" hidden><img id="camI" alt=""><div><strong id="camN"></strong><span id="camD"></span><div id="camB"></div><div id="camA" aria-label="Weitere passende Artworks"></div></div></div>
+ <div id="camM" hidden><p id="camMS"></p><ul id="camML"></ul><div class="mb"><button type="button" id="camMR">Nochmal</button><button type="button" class="go" id="camMG">Tokens zusammensuchen</button></div></div>
+ <div id="camT"><button type="button" id="camUp" aria-label="Foto hochladen"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Hochladen</span></button><button type="button" id="camMulti" aria-label="Mehrere Karten fotografieren"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="12" rx="1.5"/><rect x="13" y="6" width="8" height="12" rx="1.5"/></svg><span>Mehrere</span></button></div>
+ <button type="button" id="camShot" aria-label="Foto aufnehmen" hidden></button>
+ <input type="file" id="camFile" accept="image/*" hidden>
  <button id="camX">Schließen</button>
 </div>
+<div class="sheet" id="lg" hidden><div class="in lg">
+ <h2>Info &amp; Rechtliches</h2>
+ <h3>Wizards of the Coast</h3>
+ <p lang="en">Token Forge is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+ <p>Token Forge ist inoffizieller Fan-Content, erlaubt unter der Fan Content Policy von Wizards of the Coast. Nicht von Wizards genehmigt oder unterstützt. Magic: The Gathering, Kartennamen, Kartenbilder, Symbole und Artworks sind Eigentum von Wizards of the Coast LLC und den jeweiligen Künstlerinnen und Künstlern.</p>
+ <p><a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy lesen</a></p>
+ <h3>Scryfall</h3>
+ <p>Kartendaten und Kartenbilder kommen live über die <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall-API</a>. Token Forge ist kein Angebot von Scryfall und wird von Scryfall weder unterstützt noch geprüft. Die Bilder werden nicht verzerrt, umgefärbt oder beschnitten, und Künstler und Copyright bleiben sichtbar. Wo der PROXY-Hinweis die untere Zeile verdeckt, druckt er Künstler, Set und Copyright selbst mit.</p>
+ <h3>Nutzung</h3>
+ <p>Token Forge ist kostenlos und braucht kein Konto. Gedruckte Tokens sind Spielhilfen für den privaten Gebrauch und nicht zum Verkauf bestimmt. Normale Karten werden nur mit deutlichem PROXY-Hinweis gedruckt und sind kein Ersatz für echte Karten, etwa auf Turnieren.</p>
+ <h3>Datenschutz</h3>
+ <p>Decks, Einstellungen und zuletzt benutzte Tokens werden nur auf deinem Gerät gespeichert. Kamerabilder und Fotos werden auf dem Gerät gelesen und nicht hochgeladen. Für Suchen und Bilder verbindet sich die App mit Scryfall, für die Texterkennung lädt sie Programmteile von jsDelivr, und für Schriften nutzt sie Google Fonts. Diese Dienste sehen dabei deine IP-Adresse. Die Spracherkennung stellt der Browser bereit, bei Safari läuft sie über Apple.</p>
+ <div class="foot"><button class="main" id="lgX" type="button">Schließen</button></div>
+</div></div>
 <div class="sheet" id="dq" hidden><div class="in">
  <h2 id="dqT">Deck</h2>
  <p class="sub" id="dqS">Tokens werden gezählt …</p>
@@ -694,7 +736,7 @@ function toItem(c){
  return {name:c.name,pt,colors:c.colors||c.card_faces?.[0]?.colors||[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,ot:(c.oracle_text||c.card_faces?.[0]?.oracle_text||"").length,...(tok?{}:{proxy:true,artist:c.artist||"",set:(c.set||"").toUpperCase(),cn:c.collector_number||""})};
 }
 // Reguläre Karten tragen unten immer den Hinweis PROXY
-const proxyTag=it=>!it||!it.proxy?"":`<svg class="pxT" viewBox="0 0 600 42" aria-label="Proxy"><rect width="600" height="42" rx="6" fill="#111"/><text x="16" y="29" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="24" fill="#fff">PROXY</text><text x="118" y="28" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#ddd">${esc([it.artist?"Illus. "+it.artist:"",[it.set,it.cn].filter(Boolean).join(" "),"nicht zum Verkauf"].filter(Boolean).join(" · "))}</text></svg>`;
+const proxyTag=it=>!it||!it.proxy?"":`<svg class="pxT" viewBox="0 0 600 42" aria-label="Proxy"><rect width="600" height="42" rx="6" fill="#111"/><text x="16" y="29" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="24" fill="#fff">PROXY</text>${(t=>`<text x="118" y="28" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#ddd"${t.length>44?' textLength="468" lengthAdjust="spacingAndGlyphs"':""}>${esc(t)}</text>`)([it.artist?"Illus. "+it.artist:"",[it.set,it.cn].filter(Boolean).join(" "),"™ & © Wizards of the Coast","nicht zum Verkauf"].filter(Boolean).join(" · "))}</svg>`;
 const label=it=>it.name+(it.pt?" "+it.pt:"");
 
 // ---------- Scryfall: eine Warteschlange für alle Anfragen ----------
@@ -929,36 +971,41 @@ function dustGather(r,cols){
  for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,d=R0*rnd(.8,1.4),life=rnd(380,520),fr=life/16.67;emit({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:-Math.cos(a)*d/fr,vy:-Math.sin(a)*d/fr,life,size:rnd(1.2,2.6),col:cols[Math.random()*cols.length|0],fin:true})}
  fxGo();
 }
+let FOLDY=30;
 function placeMic(){
- const m=$("mic"),cb=$("camBtn"),open=["pv","dk","vs","ap","cq","cam","dq","qz","fd"].some(i=>!$(i).hidden);
+ const m=$("mic"),cb=$("camBtn"),open=["pv","dk","vs","ap","cq","cam","dq","qz","fd","lg"].some(i=>!$(i).hidden);
  const fb=$("fdB"),typing=$("dock").classList.contains("typing");m.hidden=open||(typing&&folded);cb.hidden=fb.hidden=open||(typing&&folded);if(open)return;
- folded=scrollY>30;const corner=folded;$("hero").classList.toggle("gone",corner);
- const r=$("hero").getBoundingClientRect();
+ // Position im Hero in Seitenkoordinaten: das Mikro scrollt ganz normal mit der Seite (kein Nachführen, kein Ruckeln)
+ const r=$("hero").getBoundingClientRect(),sy=scrollY,big=innerHeight<540&&innerWidth>innerHeight?.72:1;
+ const cap=$("hero").querySelector("p").offsetHeight+$("fdSp").offsetHeight+14;
+ const hs=big,hx=r.left+r.width/2-56,hy=r.top+sy+(r.height-cap)/2-56;
+ // erst in die Suchleiste, wenn das Mikro samt Kamera und Finder ganz aus dem Bild gescrollt ist
+ FOLDY=Math.max(30,Math.round(hy+56+56*hs+6));
+ folded=sy>FOLDY;const corner=folded;$("hero").classList.toggle("gone",corner);
  const mode=corner?"c":"h";
- if(mode!==micMode&&micMode){if(corner)makeGhosts([m,cb,fb]);else dropGhosts();swapIn([m,cb,fb],corner&&!still.matches)}
+ if(mode!==micMode&&micMode)swapIn([m,cb,fb],corner&&!still.matches);
  micMode=mode;
- let x,y,s;const big=innerHeight<540&&innerWidth>innerHeight?.72:1;
  $("dock").classList.toggle("fold",corner);$("dock").classList.toggle("hasq",!$("qX").hidden);
- if(corner){const g=$("go").getBoundingClientRect(),sl=insetL();s=.5;x=20+sl+28-56;y=g.top+g.height/2-56}
- else{const cap=$("hero").querySelector("p").offsetHeight+$("fdSp").offsetHeight+14;s=big;x=r.left+r.width/2-56;y=r.top+(r.height-cap)/2-56}
- m.style.transform=`translate(${x}px,${y}px) scale(${s})`;
  cb.classList.toggle("ic",corner);fb.classList.toggle("ic",corner);
- if(!corner)queueMicrotask(()=>{if(micMode==="h")heroAt={sy:scrollY,t:[m.style.transform,cb.style.transform,fb.style.transform]}});
+ [m,cb,fb].forEach(e=>e.style.position=corner?"fixed":"absolute");
  if(corner){
+  const g=$("go").getBoundingClientRect(),sl=insetL();
+  m.style.transform=`translate(${20+sl+28-56}px,${g.top+g.height/2-56}px) scale(.5)`;
   // Kamera und Finder sitzen rechts im Suchfeld (vor dem × , falls sichtbar)
   const q=$("q").getBoundingClientRect(),cy=q.top+q.height/2,ir=q.right-5-(!$("qX").hidden?38:0);
   fb.style.transform=`translate(${ir-36}px,${cy-18}px)`;
-  cb.style.transform=`translate(${q.left+5+18-24}px,${cy-24}px) scale(.75)`;
+  cb.style.transform=`translate(${q.left+5+18-28}px,${cy-28}px) scale(.64)`;
  }else{
-  const mcx=x+56,mcy=y+56,cx=mcx+56*s+16+24,cy=mcy+56*s-24;
-  cb.style.transform=`translate(${cx-24}px,${cy-24}px) scale(1)`;
-  const sp=$("fdSp").getBoundingClientRect();fb.style.transform=`translate(${sp.left+sp.width/2-75}px,${sp.top+6}px)`;
+  m.style.transform=`translate(${hx}px,${hy}px) scale(${hs})`;
+  const mcx=hx+56,mcy=hy+56,d=56*hs+26+28;
+  cb.style.transform=`translate(${mcx-d-28}px,${mcy-28}px) scale(1)`;
+  fb.style.transform=`translate(${mcx+d-28}px,${mcy-28}px)`;
  }
 }
 let raf=0;addEventListener("scroll",()=>{
- const y=scrollY;ghostFade();
- if(y>30&&!folded)fold(true);
- else if(y<=30&&folded)fold(false);
+ const y=scrollY;
+ if(y>FOLDY&&!folded)fold(true);
+ else if(y<=FOLDY&&folded)fold(false);
  lastY=y;
  if(!raf)raf=requestAnimationFrame(()=>{raf=0;placeMic()})},{passive:true});
 addEventListener("resize",placeMic);addEventListener("orientationchange",()=>setTimeout(placeMic,250));
@@ -1513,6 +1560,7 @@ function renderDecks(){
   li.append(nm,fa,sh,tg,x);ul.append(li);
  });
 }
+$("openLg").onclick=()=>{$("lg").hidden=false;placeMic()};$("lgX").onclick=()=>{$("lg").hidden=true;placeMic()};
 $("openDk").onclick=()=>{renderDecks();$("dMsg").textContent="";$("dk").hidden=false;placeMic()};
 $("dBack").onclick=()=>{$("dk").hidden=true;placeMic();renderToday()};
 $("df").addEventListener("submit",e=>{
@@ -1788,8 +1836,8 @@ $("pvGp").checked=goldPrint;$("pvGp").onchange=()=>{goldPrint=$("pvGp").checked;
 const goldOn=()=>document.body.classList.contains("mythic")&&goldPrint;
 let gcN=0;
 function goldCard(){
- const id="gc"+(++gcN),B=27,rr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
- return `<svg class="gcF" viewBox="0 0 630 880" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="260" height="260"><image href="${foil()}" width="260" height="260" preserveAspectRatio="none"/></pattern></defs><path fill-rule="evenodd" fill="url(#${id})" d="${rr(0,0,630,880,30)}${rr(B,B,630-2*B,880-2*B,8)}"/><path d="${rr(B,B,630-2*B,880-2*B,8)}" fill="none" stroke="#24180a" stroke-width="3"/><path d="${rr(B-5,B-5,630-2*B+10,880-2*B+10,11)}" fill="none" stroke="#fff3c4" stroke-opacity=".5" stroke-width="1.5"/><path d="${rr(1.5,1.5,627,877,29)}" fill="none" stroke="#5a3e0e" stroke-width="3"/></svg>`;
+ const id="gc"+(++gcN),B=27,BB=15,rr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
+ return `<svg class="gcF" viewBox="0 0 630 880" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="260" height="260"><image href="${foil()}" width="260" height="260" preserveAspectRatio="none"/></pattern></defs><path fill-rule="evenodd" fill="url(#${id})" d="${rr(0,0,630,880,30)}${rr(B,B,630-2*B,880-B-BB,8)}"/><path d="${rr(B,B,630-2*B,880-B-BB,8)}" fill="none" stroke="#24180a" stroke-width="3"/><path d="${rr(B-5,B-5,630-2*B+10,880-B-BB+10,11)}" fill="none" stroke="#fff3c4" stroke-opacity=".5" stroke-width="1.5"/><path d="${rr(1.5,1.5,627,877,29)}" fill="none" stroke="#5a3e0e" stroke-width="3"/></svg>`;
 }
 function drawPv(){
  pcSoon();
@@ -2526,10 +2574,115 @@ function showHit(h){
  else if(h.hasToks)bt("Tokens zeigen",()=>{closeCam();fromCard(h.name)},true);
  bt("Weiter scannen",()=>{hitId++;$("camR").hidden=true;lastTxt="";scanning=true;loop()});
 }
+// ---------- Mehrere Karten in einem Foto ----------
+let CN=null,CNI=null;
+const nrm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9' ,-]/g,"").replace(/\s+/g," ").trim();
+async function cardNames(){
+ if(CN)return CN;
+ let list=[];
+ if(!offline){try{list=(await sf(API+"/catalog/card-names",null,true)).data||[]}catch(e){}}
+ if(!list.length)list=[...Object.keys(demoCards),...Object.keys(typeof demoMap!=="undefined"?demoMap:{})].map(n=>n.replace(/\b\w/g,c=>c.toUpperCase()));
+ const BASIC=/^(plains|island|swamp|mountain|forest|wastes|snow-covered .*)$/;
+ CN=list.filter(n=>!BASIC.test(n.toLowerCase())).map(n=>{const f=n.split(" // ")[0];return {n,k:nrm(f)}}).filter(x=>x.k.length>=3);
+ CNI=new Map();CN.forEach((x,i)=>{for(const g of tri(x.k)){let a=CNI.get(g);if(!a)CNI.set(g,a=[]);a.push(i)}});
+ return CN;
+}
+function tri(k){const t=" "+k+" ",o=new Set();for(let i=0;i<t.length-2;i++)o.add(t.slice(i,i+3));return o}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+// Kartennamen in einer gelesenen Zeile finden (verträgt Lesefehler, Manasymbole und zwei Titel in einer Zeile)
+let TC=null;
+function matchQ(q){
+ if(!TC||TC.length!==CN.length)TC=new Uint16Array(CN.length);const touched=[];
+ for(const g of tri(q))for(const i of CNI.get(g)||[]){if(!TC[i])touched.push(i);TC[i]++}
+ const need0=Math.ceil(tri(q).size*.45),cand=touched.filter(i=>TC[i]>=need0).sort((a,b)=>TC[b]-TC[a]);let best=null;
+ for(const i of cand.slice(0,30)){const x=CN[i];if(Math.abs(x.k.length-q.length)>Math.max(2,q.length*.3))continue;
+  const r=1-lev(q,x.k)/Math.max(q.length,x.k.length),need=x.k.length<=6?.9:x.k.length<=10?.82:.76;
+  if(r>=need&&(!best||r>best.r||(r===best.r&&x.k.length>best.k.length)))best={n:x.n,k:x.k,r}}
+ touched.forEach(i=>TC[i]=0);return best;
+}
+function findNames(line){
+ if(/[—–]/.test(line))return [];// Typzeilen („Creature — Elf“) sind keine Namen
+ const w=line.split(/\s+/).filter(Boolean),out=[];
+ for(let i=0;i<w.length;i++){
+  if(!/^[A-ZÀ-Þ]/.test(w[i]))continue;let best=null,bl=0;
+  for(let L=1;L<=Math.min(6,w.length-i);L++){
+   const q=nrm(w.slice(i,i+L).join(" "));if(q.length<4)continue;
+   const b=matchQ(q);if(!b||(L===1&&(b.r<1||q.length<5)))continue;
+   if(!best||b.r>best.r+.02||(b.r>=best.r-.02&&L>bl&&b.k.length>best.k.length)){best=b;bl=L}
+  }
+  if(best){out.push(best);i+=bl-1}
+ }
+ return out;
+}
+function prepCanvas(src,w,h){
+ const k=Math.min(1,3000/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+ const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,cv.width,cv.height);
+ const im=x.getImageData(0,0,cv.width,cv.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=d[i+1]=d[i+2]=g}
+ x.putImageData(im,0,0);return cv;
+}
+async function multiScan(cv){
+ scanning=false;clearTimeout(camTimer);$("cam").classList.add("busy");$("camShot").hidden=true;$("camR").hidden=true;
+ const M=$("camM");M.hidden=false;$("camML").innerHTML="";$("camMG").disabled=true;$("camMS").textContent="Lese Kartennamen … das dauert ein paar Sekunden";
+ try{
+  if(!ocr){if(!window.Tesseract)await loadScript(TESS);ocr=await Tesseract.createWorker("eng")}
+  // Durchgang 1: ganzes Foto, Durchgang 2: vier überlappende Ausschnitte (findet kleine Titel)
+  const lines=[],take=r=>lines.push(...((r.data.lines&&r.data.lines.length)?r.data.lines.map(l=>l.text):(r.data.text||"").split("\n")).map(t=>t.trim()).filter(t=>t.length>=3));
+  const read=(async()=>{
+   await ocr.setParameters({tessedit_pageseg_mode:"3"});
+   take(await ocr.recognize(cv));
+   const tw=Math.round(cv.width*.58),th=Math.round(cv.height*.58);let n=0;
+   for(const[ox,oy]of[[0,0],[cv.width-tw,0],[0,cv.height-th],[cv.width-tw,cv.height-th]]){
+    if($("cam").hidden)return;$("camMS").textContent=`Lese Kartennamen … ${++n}/4`;
+    const t=document.createElement("canvas");t.width=tw;t.height=th;t.getContext("2d").drawImage(cv,ox,oy,tw,th,0,0,tw,th);take(await ocr.recognize(t));
+   }
+   await ocr.setParameters({tessedit_pageseg_mode:"7"}).catch(()=>{});
+  })();
+  await Promise.all([cardNames(),read]);
+  if($("cam").hidden)return;
+  const found=new Map();
+  for(const l of lines)for(const b of findNames(l)){const e=found.get(b.n);found.set(b.n,{n:b.n,r:Math.max(b.r,e?.r||0),c:(e?.c||0)+1})}
+  const res=[...found.values()];
+  multiShow(res);
+ }catch(e){$("camMS").textContent="Die Texterkennung hat nicht geklappt. Bitte nochmal versuchen.";$("camMG").disabled=true}
+ finally{$("cam").classList.remove("busy")}
+}
+function multiShow(res){
+ const L=$("camML");L.innerHTML="";camS(res.length?"Erkannte Karten":"Nichts erkannt");
+ if(!res.length){$("camMS").textContent="Keine Kartennamen erkannt. Karten gerade hinlegen, Namen gut ausleuchten und näher ran.";$("camMG").disabled=true;return}
+ $("camMS").textContent=`${res.length} Karte${res.length>1?"n":""} erkannt. Häkchen entfernen, was nicht stimmt:`;
+ res.forEach(r=>{const li=document.createElement("li"),lb=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.value=r.n;
+  lb.style.cssText="display:flex;align-items:center;gap:10px;flex:1";lb.append(cb,r.n);li.append(lb);
+  if(r.r<.9){const sm=document.createElement("small");sm.textContent="unsicher";li.append(sm)}
+  L.append(li);cb.onchange=()=>{$("camMG").disabled=!L.querySelector("input:checked")}});
+ $("camMG").disabled=false;
+}
+$("camMG").onclick=()=>{
+ const names=[...$("camML").querySelectorAll("input:checked")].map(i=>i.value);if(!names.length)return;
+ closeCam();
+ if(names.length===1){$("q").value=names[0];$("qX").hidden=false;showCardTokens(names[0]);return}
+ deckForge({name:"Karten vom Tisch",cards:names});
+};
+function multiMode(on){
+ $("cam").classList.toggle("multi",on);$("camShot").hidden=!on;$("camM").hidden=true;hitId++;
+ if(on){scanning=false;clearTimeout(camTimer);camS("Karten nebeneinander hinlegen, Namen gut lesbar, dann auslösen");
+  camStream?.getVideoTracks()[0]?.applyConstraints({width:{ideal:3840},height:{ideal:2160}}).catch(()=>{});}
+ else if(camStream){camS("Namenszeile der Karte in den roten Rahmen halten");lastTxt="";scanning=true;loop()}
+}
+$("camMulti").onclick=()=>multiMode(!$("cam").classList.contains("multi"));
+$("camMR").onclick=()=>{$("camM").hidden=true;if(camStream)multiMode(true);else $("camFile").click()};
+$("camShot").onclick=()=>{const v=$("camV");if(!v.videoWidth)return;navigator.vibrate?.(20);multiScan(prepCanvas(v,v.videoWidth,v.videoHeight))};
+$("camUp").onclick=()=>$("camFile").click();
+$("camFile").onchange=e=>{
+ const f=e.target.files?.[0];e.target.value="";if(!f)return;
+ const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const cv=prepCanvas(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u);$("cam").classList.add("multi");camS("Foto wird gelesen …");multiScan(cv)};
+ im.onerror=()=>{URL.revokeObjectURL(u);camS("Das Bild konnte nicht geöffnet werden.")};im.src=u;
+};
 function closeCam(){
  scanning=false;hitId++;clearTimeout(camTimer);
  camStream?.getTracks().forEach(t=>t.stop());camStream=null;$("camV").srcObject=null;
- const wasQr=camMode==="qr";camMode="name";$("cam").classList.remove("qr");
+ const wasQr=camMode==="qr";camMode="name";$("cam").classList.remove("qr","multi","busy");$("camM").hidden=true;$("camShot").hidden=true;
  $("cam").hidden=true;if(wasQr&&$("dk").hidden&&$("pv").hidden)$("dk").hidden=false;placeMic();
 }
 $("camBtn").onclick=openCam;$("camX").onclick=closeCam;
