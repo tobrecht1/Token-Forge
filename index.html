@@ -66,6 +66,8 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
 #fdB.ic{width:36px;height:36px;background:color-mix(in srgb,var(--c) 22%,#161514)}#fdB.ic svg{width:19px;height:19px}
 #fdB.ic span{display:none}
 #fdB.anim{transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s,height .4s,border-radius .4s,background .4s}
+#camBtn.lp{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent)}
+#camBtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #camBtn.ic{background:color-mix(in srgb,var(--c) 22%,#161514)}
 .dock.fold:not(.typing) #q{padding-left:46px;padding-right:46px}
 .dock.fold.hasq:not(.typing) #q{padding-right:84px}
@@ -215,7 +217,9 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 #camML{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
 #camML li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
 #camML input{width:20px;height:20px;accent-color:var(--acc)}
-#camML small{margin-left:auto;color:var(--mute);font-size:12px}
+#camML small{margin-left:auto;color:var(--acc);font-size:12px;white-space:nowrap}
+#camML .amb{display:flex;flex-direction:column;gap:6px;flex:1;color:var(--mute);font-size:12px}
+#camML select{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--acc);background:#1d1c1a;color:var(--ink);font:500 15px Inter,sans-serif;padding:0 10px}
 #camM .mb{display:flex;gap:8px;margin-top:12px}#camM .mb button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px Inter,sans-serif}
 #camM .mb .go{background:var(--acc);border-color:var(--acc);color:#0a0a0a}#camM .mb .go:disabled{opacity:.4}
 small.src{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -768,7 +772,8 @@ async function collection(ids){
 const de={goblin:"goblin",kobold:"kobold",hase:"rabbit",kaninchen:"rabbit",ziege:"goat",ochse:"ox",fuchs:"fox",spinne:"spider",fledermaus:"bat",eber:"boar",riese:"giant",oger:"ogre",troll:"troll",baumvolk:"treefolk",skelett:"skeleton",schleim:"ooze",krake:"kraken",oktopus:"octopus",fisch:"fish",wal:"whale",krabbe:"crab",hai:"shark",seeschlange:"serpent",pferd:"horse",einhorn:"unicorn",greif:"griffin",phönix:"phoenix",nashorn:"rhino",elefant:"elephant",echse:"lizard",nilpferd:"hippo",zauberer:"wizard",magier:"wizard",schurke:"rogue",schamane:"shaman",druide:"druid",schrecken:"horror",dschinn:"djinn",wurm:"wurm",keim:"germ",brut:"spawn",drohne:"drone",roboter:"robot",gnom:"gnome",kraftstein:"powerstone",schrott:"junk",futter:"food",träscher:"treasure",trescher:"treasure",treschur:"treasure",gobblin:"goblin",goblins:"goblin",zombi:"zombie",zombies:"zombie",elfen:"elf",zombie:"zombie",elf:"elf",elfe:"elf",soldat:"soldier",schatz:"treasure",schätze:"treasure",hinweis:"clue",nahrung:"food",essen:"food",engel:"angel",drache:"dragon",drachen:"dragon",insekt:"insect",katze:"cat",bestie:"beast",biest:"beast",geist:"spirit",saproling:"saproling",mensch:"human",krieger:"warrior",elementar:"elemental",wolf:"wolf",wölfe:"wolf",ritter:"knight",pflanze:"plant",vogel:"bird",vögel:"bird",fee:"faerie",vampir:"vampire",schlange:"snake",eichhörnchen:"squirrel",frosch:"frog",ratte:"rat",pirat:"pirate",kleriker:"cleric",golem:"golem",thopter:"thopter",blut:"blood",schaf:"sheep",hund:"dog",bär:"bear",affe:"ape",ork:"orc",dinosaurier:"dinosaur",dino:"dinosaur",hydra:"hydra",dämon:"demon",teufel:"devil",illusion:"illusion",konstrukt:"construct",diener:"servo",map:"map",karte:"map"};
 const colW={rot:"r",rote:"r",roter:"r",roten:"r",grün:"g",grüne:"g",grüner:"g",blau:"u",blaue:"u",blauer:"u",schwarz:"b",schwarze:"b",schwarzer:"b",weiß:"w",weiss:"w",weiße:"w",weißer:"w",farblos:"c",red:"r",green:"g",blue:"u",black:"b",white:"w"};
 const numW={zero:0,six:6,seven:7,eight:8,nine:9,ten:10,null:0,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,one:1,two:2,three:3,four:4,five:5};
-const stop=new Set(["token","tokens","tokenkarte","marke","marken","spielstein","drucken","druck","druckt","bitte","mir","mich","einen","eine","einer","ein","er","mal","und","mit","noch","ich","brauche","will","möchte","hätte","gern","gerne","a","an","the","print","please","der","die","das","den","von","als","spielstein","spielsteine","spielsteinen","spielsteinkreatur","spielsteinkreaturen","kreaturenspielstein","kreaturenspielsteine","kreatur","kreaturen","creature","creatures","me","for","some","make","mach","mache","machen","macht","gib","gibt","zeig","zeige","such","suche","bring","hol","hole","erstell","erstelle","erstellen","generier","generiere","print","make","give","bitte","paar","mal","sie","so","jetzt"]);
+const stop=new Set(["token","tokens","tokenkarte","marke","marken","spielstein","drucken","druck","druckt","bitte","mir","mich","einen","eine","einer","ein","er","mal","und","mit","noch","ich","brauche","will","möchte","hätte","gern","gerne","a","an","the","print","please","der","die","das","den","von","als","spielstein","spielsteine","spielsteinen","spielsteinkreatur","spielsteinkreaturen","kreaturenspielstein","kreaturenspielsteine","kreatur","kreaturen","creature","creatures","me","for","some","make","mach","mache","machen","macht","gib","gibt","zeig","zeige","such","suche","bring","hol","hole","erstell","erstelle","erstellen","generier","generiere","print","make","give","bitte","paar","mal","sie","so","jetzt",
+ "drucke","druckst","druckmal","ausdrucken","ausdruck","aus","fertig","fertigmachen","schmiede","schmied","forge","forgen","craft","create","creates","generate","produce","build","spawn","get","need","want","i","we","my","us","can","could","would","you","du","kannst","könntest","würdest","kann","hätt","hätte","bräuchte","brauch","benötige","nimm","nehm","nehme","hinzufügen","füge","add","neu","neue","neuen","neues","einige","stück","stk","zum","für","fuer","ins","in","auf","gleich","schnell","bitteschön","danke","hey","hallo","okay","ok","noch","mehr","dazu"]);
 function stem(w){
  if(de[w])return de[w];
  for(const s of ["en","n","e","s"])if(w.endsWith(s)&&de[w.slice(0,-s.length)])return de[w.slice(0,-s.length)];
@@ -1285,7 +1290,14 @@ function dungeons(){
  dgP=(async()=>{
   if(offline)return DUNGEONS.map(n=>({...fakeItem(n,0),dungeon:true}));
   const d=(await sf(`${API}/cards/search?q=${encodeURIComponent("t:dungeon -t:planeswalker -t:creature")}&unique=prints&include_extras=true&order=released&dir=desc`,null,true)).data||[];
-  const by={};d.filter(c=>/^Dungeon\b/.test(c.type_line||"")).forEach(c=>{const it=toItem(c);if(it&&!by[c.name])by[c.name]={...it,dungeon:true}});
+  const by={},isD=t=>/^Dungeon\b/.test(t||"");
+  d.forEach(c=>{
+   let it=null;
+   if(isD(c.type_line))it=toItem(c);
+   else{const f=(c.card_faces||[]).find(f=>isD(f.type_line)),u=f&&(f.image_uris||c.image_uris);
+    if(f&&u)it={name:f.name,pt:"",colors:[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,ot:(f.oracle_text||"").length}}
+   if(it&&!by[it.name])by[it.name]={...it,dungeon:true};
+  });
   const out=DUNGEONS.map(n=>by[n]).filter(Boolean);Object.values(by).forEach(x=>{if(!out.includes(x))out.push(x)});
   if(!out.length)throw 0;return out;
  })().catch(()=>{dgP=null;return []});
@@ -1363,6 +1375,8 @@ function amount(c,t){
  const spell=/instant|sorcery/i.test(c.type_line||"");
  const again=!spell&&/whenever|at the beginning|\{t\}|landfall|each (upkeep|end step|combat)/i.test(oracle);
  if(!m)return 3;
+ const sent=oracle.slice(m.index).split(/[.\n]/)[0];
+ if(/for each|that many|equal to|number of|\bX\b/i.test(sent))return 3;
  const n=m[1].toLowerCase(),v=numE[n]||(/^\d+$/.test(n)?+n:null);
  if(v)return v;
  if(n==="x")return 3;
@@ -1756,7 +1770,8 @@ async function fdPick(pt){
  const keep=c=>non?(/dungeon/i.test(c.type_line||"")||faceMatch(c,null,null,"non")):faceMatch(c,null,[p,t]);
  let url=`${API}/cards/search?q=${encodeURIComponent(non?"(t:token -t:creature -t:emblem) or (t:dungeon -t:planeswalker -t:creature)":`t:token t:creature pow=${p} tou=${t} game:paper`)}&unique=cards&order=released&dir=desc`,all=[];
  try{for(let i=0;i<8&&url;i++){const j=await sf(url,null,true);if(FD.load!==id)return;if(j.object==="error")break;all=all.concat(j.data||[]);FD.cards=all.flatMap(faces).filter(keep);fdDraw();url=j.has_more?j.next_page:null}}catch(e){}
- if(non&&FD.load===id){try{const j=await sf(`${API}/cards/search?q=${encodeURIComponent("t:dungeon -t:planeswalker -t:creature")}&unique=cards&include_extras=true`,null,true);if(FD.load!==id)return;const have=new Set(all.map(c=>c.name));(j.data||[]).filter(c=>/^Dungeon\b/.test(c.type_line||"")&&!have.has(c.name)).forEach(c=>all.push({...c,colors:[]}))}catch(e){}}
+ if(non&&FD.load===id){try{const j=await sf(`${API}/cards/search?q=${encodeURIComponent("t:dungeon -t:planeswalker -t:creature")}&unique=cards&include_extras=true`,null,true);if(FD.load!==id)return;const have=new Set(all.map(c=>c.name));(j.data||[]).forEach(c=>{if(/^Dungeon\b/.test(c.type_line||"")){if(!have.has(c.name))all.push({...c,colors:[]});return}
+  const f=(c.card_faces||[]).find(f=>/^Dungeon\b/.test(f.type_line||""));if(f&&!have.has(f.name)){const u=f.image_uris||c.image_uris;all.push({...c,...f,card_faces:undefined,image_uris:u,colors:[],layout:"token"})}})}catch(e){}}
  if(FD.load!==id)return;all=all.flatMap(faces).filter(keep);FD.cache[pt]=all;FD.cards=all;FD.load=0;fdDraw();
 }
 
@@ -2594,14 +2609,19 @@ let TC=null;
 function matchQ(q){
  if(!TC||TC.length!==CN.length)TC=new Uint16Array(CN.length);const touched=[];
  for(const g of tri(q))for(const i of CNI.get(g)||[]){if(!TC[i])touched.push(i);TC[i]++}
- const need0=Math.ceil(tri(q).size*.45),cand=touched.filter(i=>TC[i]>=need0).sort((a,b)=>TC[b]-TC[a]);let best=null;
+ const need0=Math.ceil(tri(q).size*.45),cand=touched.filter(i=>TC[i]>=need0).sort((a,b)=>TC[b]-TC[a]),hits=[];
  for(const i of cand.slice(0,30)){const x=CN[i];if(Math.abs(x.k.length-q.length)>Math.max(2,q.length*.3))continue;
   const r=1-lev(q,x.k)/Math.max(q.length,x.k.length),need=x.k.length<=6?.9:x.k.length<=10?.82:.76;
-  if(r>=need&&(!best||r>best.r||(r===best.r&&x.k.length>best.k.length)))best={n:x.n,k:x.k,r}}
- touched.forEach(i=>TC[i]=0);return best;
+  if(r>=need)hits.push({n:x.n,k:x.k,r})}
+ touched.forEach(i=>TC[i]=0);
+ if(!hits.length)return null;
+ hits.sort((a,b)=>b.r-a.r||b.k.length-a.k.length);const best=hits[0];
+ best.alts=hits.slice(1).filter(h=>h.r>=best.r-.05&&h.n!==best.n).slice(0,3).map(h=>h.n);
+ return best;
 }
 function findNames(line){
  if(/[—–]/.test(line))return [];// Typzeilen („Creature — Elf“) sind keine Namen
+ line=line.replace(/[™©®]|\b(19|20)\d\d\b|\bwizards\s+of(\s+the)?(\s+coast)?\b|\bthe\s+coast\b|\billus\.?\s+\S+/gi," ");
  const w=line.split(/\s+/).filter(Boolean),out=[];
  for(let i=0;i<w.length;i++){
   if(!/^[A-ZÀ-Þ]/.test(w[i]))continue;let best=null,bl=0;
@@ -2633,15 +2653,19 @@ async function multiScan(cv){
    take(await ocr.recognize(cv));
    const tw=Math.round(cv.width*.58),th=Math.round(cv.height*.58);let n=0;
    for(const[ox,oy]of[[0,0],[cv.width-tw,0],[0,cv.height-th],[cv.width-tw,cv.height-th]]){
-    if($("cam").hidden)return;$("camMS").textContent=`Lese Kartennamen … ${++n}/4`;
+    if($("cam").hidden)return;$("camMS").textContent=`Lese Kartennamen … ${++n}/5`;
     const t=document.createElement("canvas");t.width=tw;t.height=th;t.getContext("2d").drawImage(cv,ox,oy,tw,th,0,0,tw,th);take(await ocr.recognize(t));
    }
+   if($("cam").hidden)return;$("camMS").textContent="Lese Kartennamen … Titelzeilen";
+   await ocr.setParameters({tessedit_pageseg_mode:"11"});take(await ocr.recognize(cv));
    await ocr.setParameters({tessedit_pageseg_mode:"7"}).catch(()=>{});
   })();
   await Promise.all([cardNames(),read]);
   if($("cam").hidden)return;
   const found=new Map();
-  for(const l of lines)for(const b of findNames(l)){const e=found.get(b.n);found.set(b.n,{n:b.n,r:Math.max(b.r,e?.r||0),c:(e?.c||0)+1})}
+  for(const l of lines)for(const b of findNames(l)){const e=found.get(b.n);found.set(b.n,{n:b.n,r:Math.max(b.r,e?.r||0),c:(e?.c||0)+1,alts:[...new Set([...(e?.alts||[]),...(b.alts||[])])].filter(a=>a!==b.n)})}
+  // Wurde ein Name sicher erkannt, fällt er als Alternative bei anderen weg
+  const sure=new Set([...found.values()].filter(x=>x.r>=.97).map(x=>x.n));found.forEach(x=>x.alts=x.alts.filter(a=>!sure.has(a)));
   const res=[...found.values()];
   multiShow(res);
  }catch(e){$("camMS").textContent="Die Texterkennung hat nicht geklappt. Bitte nochmal versuchen.";$("camMG").disabled=true}
@@ -2649,16 +2673,26 @@ async function multiScan(cv){
 }
 function multiShow(res){
  const L=$("camML");L.innerHTML="";camS(res.length?"Erkannte Karten":"Nichts erkannt");
- if(!res.length){$("camMS").textContent="Keine Kartennamen erkannt. Karten gerade hinlegen, Namen gut ausleuchten und näher ran.";$("camMG").disabled=true;return}
- $("camMS").textContent=`${res.length} Karte${res.length>1?"n":""} erkannt. Häkchen entfernen, was nicht stimmt:`;
- res.forEach(r=>{const li=document.createElement("li"),lb=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.value=r.n;
-  lb.style.cssText="display:flex;align-items:center;gap:10px;flex:1";lb.append(cb,r.n);li.append(lb);
-  if(r.r<.9){const sm=document.createElement("small");sm.textContent="unsicher";li.append(sm)}
-  L.append(li);cb.onchange=()=>{$("camMG").disabled=!L.querySelector("input:checked")}});
+ if(!res.length){$("camMS").textContent="Keine Kartennamen erkannt. Karten gerade hinlegen, Titelzeilen gut ausleuchten und näher ran.";$("camMG").disabled=true;return}
+ res.sort((a,b)=>(b.r>=.9&&!b.alts.length)-(a.r>=.9&&!a.alts.length));
+ const unsure=res.filter(r=>r.alts.length||r.r<.9).length;
+ $("camMS").textContent=`${res.length} Karte${res.length>1?"n":""} erkannt`+(unsure?` · ${unsure} bitte prüfen`:"")+". Alle Namen sind echte Karten von Scryfall.";
+ res.forEach(r=>{const li=document.createElement("li");
+  if(r.alts.length){
+   const lb=document.createElement("label");lb.className="amb";lb.textContent="Welche Karte?";
+   const sel=document.createElement("select");[r.n,...r.alts].forEach(n=>sel.add(new Option(n,n)));sel.add(new Option("Keine davon",""));
+   lb.append(sel);li.append(lb);
+  }else{
+   const lb=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.value=r.n;cb.checked=r.r>=.9;
+   lb.style.cssText="display:flex;align-items:center;gap:10px;flex:1";lb.append(cb,r.n);li.append(lb);
+   if(r.r<.9){const sm=document.createElement("small");sm.textContent="unsicher · stimmt das?";li.append(sm)}
+  }
+  L.append(li)});
  $("camMG").disabled=false;
 }
 $("camMG").onclick=()=>{
- const names=[...$("camML").querySelectorAll("input:checked")].map(i=>i.value);if(!names.length)return;
+ const names=[...$("camML").querySelectorAll("input:checked,select")].map(i=>i.value).filter(Boolean);
+ if(!names.length){$("camMS").textContent="Keine Karte ausgewählt.";return}
  closeCam();
  if(names.length===1){$("q").value=names[0];$("qX").hidden=false;showCardTokens(names[0]);return}
  deckForge({name:"Karten vom Tisch",cards:names});
@@ -2675,6 +2709,7 @@ $("camShot").onclick=()=>{const v=$("camV");if(!v.videoWidth)return;navigator.vi
 $("camUp").onclick=()=>$("camFile").click();
 $("camFile").onchange=e=>{
  const f=e.target.files?.[0];e.target.value="";if(!f)return;
+ if($("cam").hidden){$("cam").hidden=false;$("camShot").hidden=true;$("camM").hidden=true;placeMic()}
  const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const cv=prepCanvas(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u);$("cam").classList.add("multi");camS("Foto wird gelesen …");multiScan(cv)};
  im.onerror=()=>{URL.revokeObjectURL(u);camS("Das Bild konnte nicht geöffnet werden.")};im.src=u;
@@ -2685,7 +2720,18 @@ function closeCam(){
  const wasQr=camMode==="qr";camMode="name";$("cam").classList.remove("qr","multi","busy");$("camM").hidden=true;$("camShot").hidden=true;
  $("cam").hidden=true;if(wasQr&&$("dk").hidden&&$("pv").hidden)$("dk").hidden=false;placeMic();
 }
-$("camBtn").onclick=openCam;$("camX").onclick=closeCam;
+// Kamera-Knopf: Tippen = Kamera, Gedrückthalten = Foto aus der Mediathek
+{const b=$("camBtn");let t=0,lp=false,skip=false,x0=0,y0=0;
+ const start=(x,y)=>{lp=false;x0=x;y0=y;clearTimeout(t);t=setTimeout(()=>{lp=true;b.classList.add("lp");navigator.vibrate?.(15)},450)};
+ const cancel=()=>{clearTimeout(t);b.classList.remove("lp")};
+ b.addEventListener("touchstart",e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+ b.addEventListener("touchmove",e=>{const p=e.touches[0];if(Math.hypot(p.clientX-x0,p.clientY-y0)>10){cancel();lp=false}},{passive:true});
+ b.addEventListener("touchend",e=>{cancel();if(lp){e.preventDefault();lp=false;skip=true;setTimeout(()=>skip=false,600);$("camFile").click()}});
+ b.addEventListener("touchcancel",()=>{cancel();lp=false});
+ b.addEventListener("mousedown",e=>start(e.clientX,e.clientY));
+ b.addEventListener("mouseup",()=>{cancel();if(lp){lp=false;skip=true;setTimeout(()=>skip=false,600);$("camFile").click()}});
+ b.addEventListener("contextmenu",e=>e.preventDefault());
+ b.onclick=e=>{if(skip){skip=false;return}openCam()};}$("camX").onclick=closeCam;
 
 document.fonts?.ready.then(placeMic);
 placeMic();
