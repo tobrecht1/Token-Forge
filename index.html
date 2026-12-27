@@ -24,7 +24,7 @@ header{padding-top:calc(18px + env(safe-area-inset-top,0px));display:flex;justif
 h1{margin:0;font:800 clamp(26px,7vw,34px)/1 var(--head);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 h1 i{font-style:normal;color:var(--acc)}
 h1 small{font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:0;text-transform:none;margin-left:8px;vertical-align:middle}
-#hero{height:min(40vh,320px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px;text-align:center}
+#hero{height:min(38vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px;text-align:center}
 #hero p{margin:0;color:var(--mute);font-size:14px;width:100%;transition:opacity .35s,transform .35s}
 #hero.gone p{opacity:0;transform:translateY(-6px);pointer-events:none}
 #back{color:var(--acc);border:1px solid var(--acc);min-height:50px;padding:0 22px;font:600 16px Inter,sans-serif}
@@ -39,7 +39,8 @@ input,textarea{width:100%;font:500 18px Inter,sans-serif;background:none;color:v
 #q{padding:10px 40px 10px 14px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.05);font-size:16px}
 input::placeholder,textarea::placeholder{color:var(--mute)}
 #q:focus{outline:0;border-color:var(--acc)}
-#tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:7;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:26px 0 0;padding:4px;border-radius:14px;background:#1c1b19;border:1px solid var(--line);box-shadow:0 -60px 0 12px var(--bg),0 10px 18px -12px #000}
+#tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:26px 0 0;padding:4px;border-radius:14px;background:#1c1b19;border:1px solid var(--line);transition:box-shadow .15s}
+#tabs.stuck{box-shadow:0 -80px 0 14px var(--bg),0 10px 18px -12px #000}
 #tabs button{border:0;border-radius:10px;min-height:40px;padding:0 6px;background:none;color:var(--mute);font:600 14px Inter,sans-serif;white-space:nowrap}
 #tabs button[aria-selected="true"]{background:#2f2c28;color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
 body.mythic #tabs{top:calc(env(safe-area-inset-top,0px) + 62px)}
@@ -245,7 +246,7 @@ small.src.press{color:var(--acc)}
 #srcV figcaption{margin-top:10px;color:var(--ink);font:500 14px Inter,sans-serif}
 #srcV .sh{text-align:center;color:var(--mute);font-size:13px;margin:8px 0 0}
 #srcV .sx{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--ink);font:400 24px/1 Inter,sans-serif}
-.hbtn{display:flex;gap:18px;align-items:center}
+.hbtn{display:flex;gap:18px;align-items:center}.hbtn .link{border-bottom:0}
 #lg .lg h3{margin:22px 0 6px;font:600 15px Inter,sans-serif;color:var(--ink)}
 #lg .lg p{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.5}
 #lg .lg a{color:var(--acc)}
@@ -572,7 +573,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 <header><h1>Token Forge<i>.</i><small>Beta</small><small id="myth"></small></h1><span class="hbtn"><button class="link" id="openLg" aria-label="Info und Rechtliches">Info</button><button class="link" id="openDk">Decks</button></span></header>
 <button id="flv" class="qt"><q></q><small></small></button>
 <div class="wrap">
- <div id="hero"><p><strong>Tippen und Token sagen</strong><span class="mq" aria-label="Beispiele"><span class="mqi" id="mqi"></span></span></p><div id="fdSp" aria-hidden="true"></div></div>
+ <div id="hero"><p><strong>Sprechen</strong><span class="mq" aria-label="Beispiele"><span class="mqi" id="mqi"></span></span></p><div id="fdSp" aria-hidden="true"></div></div>
  <section id="cardV" hidden aria-live="polite"><img id="cvI" alt=""><h2 id="cvN"></h2><p class="lbl"><strong>Tokens dieser Karte</strong><span id="cvC"></span><button class="rs" type="button" id="cvX">Zurücksetzen</button></p><div class="grid" id="cvT"></div></section>
  <div id="tabs" role="tablist" aria-label="Bereiche"><button type="button" role="tab" data-t="0" aria-selected="true">Beliebt</button><button type="button" role="tab" data-t="1" aria-selected="false">Zuletzt benutzt</button><button type="button" role="tab" data-t="2" aria-selected="false">Decks</button></div>
  <div class="p2"><p class="lbl" id="tLbl"><strong>Deine Decks</strong><span id="tCount"></span><button class="rs" type="button" id="tMg">Verwalten</button></p>
@@ -1002,7 +1003,7 @@ function placeMic(){
  // Position im Hero in Seitenkoordinaten: das Mikro scrollt ganz normal mit der Seite (kein Nachführen, kein Ruckeln)
  const r=$("hero").getBoundingClientRect(),sy=scrollY,big=innerHeight<540&&innerWidth>innerHeight?.72:1;
  const cap=$("hero").querySelector("p").offsetHeight+$("fdSp").offsetHeight+14;
- const hs=big,hx=r.left+r.width/2-56,hy=r.top+sy+(r.height-cap)/2-56;
+ const hs=big,hx=r.left+r.width/2-56,hy=r.top+sy+r.height-18-cap-56-56*hs+2;
  // erst in die Suchleiste, wenn das Mikro samt Kamera und Finder ganz aus dem Bild gescrollt ist
  FOLDY=Math.max(30,Math.round(hy+56+56*hs+6));
  folded=sy>FOLDY;const corner=folded;$("hero").classList.toggle("gone",corner);
@@ -1011,7 +1012,7 @@ function placeMic(){
  micMode=mode;
  $("dock").classList.toggle("fold",corner);$("dock").classList.toggle("hasq",!$("qX").hidden);
  cb.classList.toggle("ic",corner);fb.classList.toggle("ic",corner);
- [m,cb,fb].forEach(e=>e.style.position=corner?"fixed":"absolute");
+ [m,cb,fb].forEach(e=>{e.style.position=corner?"fixed":"absolute";e.style.zIndex=corner?"":"3"});
  if(corner){
   const g=$("go").getBoundingClientRect(),sl=insetL();
   m.style.transform=`translate(${20+sl+28-56}px,${g.top+g.height/2-56}px) scale(.5)`;
@@ -1027,7 +1028,7 @@ function placeMic(){
  }
 }
 let raf=0;addEventListener("scroll",()=>{
- const y=scrollY;
+ const y=scrollY;{const tb=$("tabs");if(tb){const st=tb.getBoundingClientRect().top<=parseFloat(getComputedStyle(tb).top)+.5;if(st!==tb.classList.contains("stuck"))tb.classList.toggle("stuck",st)}}
  if(y>FOLDY&&!folded)fold(true);
  else if(y<=FOLDY&&folded)fold(false);
  lastY=y;
