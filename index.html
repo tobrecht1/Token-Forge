@@ -39,6 +39,11 @@ input,textarea{width:100%;font:500 18px Inter,sans-serif;background:none;color:v
 #q{padding:10px 40px 10px 14px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.05);font-size:16px}
 input::placeholder,textarea::placeholder{color:var(--mute)}
 #q:focus{outline:0;border-color:var(--acc)}
+#tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:7;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:26px 0 0;padding:4px;border-radius:14px;background:#1c1b19;border:1px solid var(--line);box-shadow:0 -60px 0 12px var(--bg),0 10px 18px -12px #000}
+#tabs button{border:0;border-radius:10px;min-height:40px;padding:0 6px;background:none;color:var(--mute);font:600 14px Inter,sans-serif;white-space:nowrap}
+#tabs button[aria-selected="true"]{background:#2f2c28;color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+body.mythic #tabs{top:calc(env(safe-area-inset-top,0px) + 62px)}
+.wrap[data-tab="0"] .p1,.wrap[data-tab="0"] .p2,.wrap[data-tab="1"] .p0,.wrap[data-tab="1"] .p2,.wrap[data-tab="2"] .p0,.wrap[data-tab="2"] .p1{display:none!important}
 .lbl{color:var(--mute);font-size:13px;margin:30px 0 12px;display:flex;justify-content:space-between;gap:12px}
 .lbl strong{color:var(--ink);font:800 18px var(--head);text-transform:uppercase;letter-spacing:.03em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 12px}
@@ -207,6 +212,13 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 #camT{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:118px;flex-wrap:wrap;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
 #cam.qr #camT,#cam.busy #camT{display:none}
 #camT button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:22px;border:1px solid #444;background:rgba(20,20,19,.7);color:var(--ink);font:500 14px Inter,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#camT label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:22px;border:1px solid #444;background:rgba(20,20,19,.7);color:var(--ink);font:500 14px Inter,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+.vh{position:fixed;left:-300px;top:0;width:1px;height:1px;opacity:0}
+#camPop{position:fixed;z-index:9;min-width:210px;padding:6px;border-radius:14px;background:rgba(28,27,25,.96);border:1px solid #3a3734;box-shadow:0 18px 40px -10px #000;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#camPop[hidden]{display:none}
+#camPop label,#camPop button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;text-align:left}
+#camPop label{color:#5aa9ff}#camPop label:active,#camPop button:active{background:rgba(255,255,255,.08)}
+#camPop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #camT svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #cam.multi #camMulti{border-color:var(--acc);color:var(--acc)}
 #camShot{position:absolute;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35)}
@@ -452,6 +464,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 .pager{display:block;margin-top:14px;font-size:13px;color:var(--mute)}
 .pgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .pgh strong{color:var(--ink);font:600 15px Inter,sans-serif}
+.pgb{display:flex;gap:14px}.pgx.all{color:var(--acc)}
 .pgx{background:none;border:0;border-bottom:1px solid var(--mute);color:var(--mute);font:500 13px Inter,sans-serif;padding:0;min-height:30px}
 .pgs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .pgc{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 4px;border-radius:10px;border:1px solid var(--line);background:#1a1918;color:var(--mute);font:600 12px Inter,sans-serif}
@@ -561,13 +574,14 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 <div class="wrap">
  <div id="hero"><p><strong>Tippen und Token sagen</strong><span class="mq" aria-label="Beispiele"><span class="mqi" id="mqi"></span></span></p><div id="fdSp" aria-hidden="true"></div></div>
  <section id="cardV" hidden aria-live="polite"><img id="cvI" alt=""><h2 id="cvN"></h2><p class="lbl"><strong>Tokens dieser Karte</strong><span id="cvC"></span><button class="rs" type="button" id="cvX">Zurücksetzen</button></p><div class="grid" id="cvT"></div></section>
- <p class="lbl" id="tLbl"><button class="fold" id="tFold" aria-expanded="true" aria-controls="today">Heute am Tisch<i></i></button><span id="tCount"></span></p>
- <div id="today"></div>
- <div id="recW" hidden><p class="lbl"><strong>Zuletzt benutzt</strong><span id="recN"></span><button class="rs" type="button" id="recX">Leeren</button></p><div class="grid" id="rec"></div></div>
- <p class="lbl" id="msg"><strong>Beliebt</strong><span></span></p>
- <div id="dym" hidden></div>
- <div class="grid" id="res"></div>
- <div id="moreW"><p class="lbl"><strong>Mehr Tokens</strong><span id="moreN"></span></p><div class="grid" id="more"></div><div id="moreEnd"></div></div>
+ <div id="tabs" role="tablist" aria-label="Bereiche"><button type="button" role="tab" data-t="0" aria-selected="true">Beliebt</button><button type="button" role="tab" data-t="1" aria-selected="false">Zuletzt benutzt</button><button type="button" role="tab" data-t="2" aria-selected="false">Decks</button></div>
+ <div class="p2"><p class="lbl" id="tLbl"><strong>Deine Decks</strong><span id="tCount"></span><button class="rs" type="button" id="tMg">Verwalten</button></p>
+ <div id="today"></div></div>
+ <div id="recW" class="p1"><p class="lbl"><strong>Zuletzt gedruckt</strong><span id="recN"></span><button class="rs" type="button" id="recX">Leeren</button></p><p class="empty" id="recE">Noch nichts gedruckt. Hier erscheinen die letzten 50 Tokens, die du geforgt hast.</p><div class="grid" id="rec"></div></div>
+ <p class="lbl p0" id="msg"><strong>Beliebt</strong><span></span></p>
+ <div id="dym" class="p0" hidden></div>
+ <div class="grid p0" id="res"></div>
+ <div id="moreW" class="p0"><p class="lbl"><strong>Mehr Tokens</strong><span id="moreN"></span></p><div class="grid" id="more"></div><div id="moreEnd"></div></div>
 </div>
 <div id="fd" hidden role="dialog" aria-modal="true" aria-labelledby="fdH"><div class="fdBox"><div class="fdHd"><strong id="fdH">Token-Finder</strong><button id="fdX" type="button" aria-label="Schließen">×</button></div><div class="fdC" id="fdC"></div><div id="fdS"></div><p class="fdN" id="fdN" aria-live="polite"></p><div class="fdR" id="fdR"></div></div></div>
 <div class="dock" id="dock"><div id="sug" hidden role="listbox" aria-label="Vorschläge"></div><div class="dkL"><p id="dtxt"></p><div class="qW"><input id="q" placeholder="Token oder Karte suchen …" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Token oder Karte suchen"><button id="qX" type="button" aria-label="Suche zurücksetzen" hidden>×</button></div></div><button class="main forge" id="go" disabled aria-label="Forge – jetzt drucken"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="13" y="13" width="17" height="4" rx="2" transform="rotate(45 13 13)"/><path d="M5 9l7-7 7 7-3 3-2-2-4 4 2 2-3 3z"/></svg></button></div>
@@ -577,6 +591,8 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
 <div id="heard" hidden></div>
 <div id="vbar" hidden aria-live="polite"><div class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="vbT"></span></div>
 <div id="goldF" hidden></div>
+<input type="file" id="tfUp" accept="image/*" class="vh" tabindex="-1" aria-hidden="true">
+<div id="camPop" hidden role="menu"><label for="tfUp" role="menuitem"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Foto aus Mediathek</label><button type="button" role="menuitem" id="camPopC"><svg viewBox="0 0 24 24"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>Kamera öffnen</button></div>
 <div id="glow"><div id="gL"></div><div id="gR"></div></div>
 
 <div class="sheet" id="pv" hidden><div class="in">
@@ -617,7 +633,7 @@ body.mythic #heard{top:calc(env(safe-area-inset-top,0px) + 56px)}
  <p id="camS">Kamera startet …</p>
  <div id="camR" hidden><img id="camI" alt=""><div><strong id="camN"></strong><span id="camD"></span><div id="camB"></div><div id="camA" aria-label="Weitere passende Artworks"></div></div></div>
  <div id="camM" hidden><p id="camMS"></p><ul id="camML"></ul><div class="mb"><button type="button" id="camMR">Nochmal</button><button type="button" class="go" id="camMG">Tokens zusammensuchen</button></div></div>
- <div id="camT"><button type="button" id="camUp" aria-label="Foto hochladen"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Hochladen</span></button><button type="button" id="camMulti" aria-label="Mehrere Karten fotografieren"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="12" rx="1.5"/><rect x="13" y="6" width="8" height="12" rx="1.5"/></svg><span>Mehrere</span></button></div>
+ <div id="camT"><label for="tfUp" id="camUp" role="button" tabindex="0" aria-label="Foto hochladen"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Hochladen</span></label><button type="button" id="camMulti" aria-label="Mehrere Karten fotografieren"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="12" rx="1.5"/><rect x="13" y="6" width="8" height="12" rx="1.5"/></svg><span>Mehrere</span></button></div>
  <button type="button" id="camShot" aria-label="Foto aufnehmen" hidden></button>
  <input type="file" id="camFile" accept="image/*" hidden>
  <button id="camX">Schließen</button>
@@ -689,12 +705,14 @@ const cardHex={W:"#e8e2cf",U:"#3d6fb3",B:"#3a3340",R:"#b3402c",G:"#3f7a3a",C:"#9
 const demoMap={"krenko, mob boss":["Goblin"],"goblin instigator":["Goblin"],"beetleback chief":["Goblin"],"smothering tithe":["Treasure"],"dockside extortionist":["Treasure"],"tireless tracker":["Clue"],"bitterblossom":["Faerie Rogue"],"avenger of zendikar":["Plant"],"divine visitation":["Angel"],"academy manufactor":["Clue","Food","Treasure"],"raise the alarm":["Soldier"],"grave titan":["Zombie"]};
 let sel=[],slots=[null,null],offline=false,replacing=null;
 let sheets=[slots],cur=0;
-function setSheets(list){sheets=list.map(p=>[p[0]||null,p[1]===null&&p[0]&&p[0].mystery?null:(p[1]||p[0]||null)]);cur=0;slots=sheets[0]}
+// Neue Auswahl kommt als weitere Postkarte(n) hinten dazu, Vorhandenes bleibt
+const hasSheets=()=>sheets.some(p=>p[0]||p[1]);
+function setSheets(list){const neu=list.map(p=>[p[0]||null,p[1]===null&&p[0]&&p[0].mystery?null:(p[1]||p[0]||null)]).filter(p=>p[0]||p[1]);const old=sheets.filter(p=>p[0]||p[1]);sheets=[...old,...neu];if(!sheets.length)sheets=[[null,null]];cur=Math.min(old.length,sheets.length-1);slots=sheets[cur]}
 let pref={},recent=[];
 try{const m=JSON.parse(localStorage.getItem("tf-pref")||"null");if(m){pref=m.pref||{};recent=m.recent||[]}}catch(e){}
 function remember(it,used){
  if(!it||!it.oid)return;const {el,mystery,...r}=it;pref[it.oid]=r;
- if(used)recent=[r,...recent.filter(x=>x.oid!==it.oid)].slice(0,12);
+ if(used)recent=[r,...recent.filter(x=>x.oid!==it.oid)].slice(0,50);
  try{localStorage.setItem("tf-pref",JSON.stringify({pref,recent}))}catch(e){}
 }
 const applyPref=it=>it&&it.oid&&pref[it.oid]?{...pref[it.oid]}:it;
@@ -886,8 +904,9 @@ function grid(items){$("res").innerHTML="";items.forEach(it=>$("res").append(til
 function mark(){
  document.querySelectorAll("#res .tok,#today .tok,#more .tok,#cvT .tok,#rec .tok").forEach(b=>{b.classList.remove("sel");b.querySelector("b").textContent=""});
  sel.forEach((s,k)=>{if(s.el&&s.el.isConnected){s.el.classList.add("sel");s.el.querySelector("b").textContent=k+1}});
- $("go").disabled=!sel.length;
- $("dtxt").textContent=!sel.length?"":sel.length===1?`${label(sel[0])} · 2×`:sel.map(label).join(" + ");
+ const nS=sheets.filter(p=>p[0]||p[1]).length;
+ $("go").disabled=!sel.length&&!nS;
+ $("dtxt").textContent=!sel.length?(nS&&replacing===null?`${nS} Postkarte${nS>1?"n":""} in der Vorschau`:""):(sel.length===1?`${label(sel[0])} · 2×`:sel.map(label).join(" + "))+(nS?` · dazu ${nS} vorhandene`:"");
  glow($("pv").hidden?sel:slots.filter(Boolean));placeMic();
 }
 function pick(it){
@@ -1205,7 +1224,7 @@ async function voice(text){
    vb("suche Nicht-Kreatur-Tokens …","busy");let l=[];
    try{l=uniqOid(sideItems((await sf(`${API}/cards/search?q=${encodeURIComponent("t:token -t:creature -t:emblem game:paper")}&order=released&dir=desc&unique=cards`,null,true)).data||[],null,null,"non"))}catch(e){}
    vbHide();if(!l.length){vbMsg("Nichts gefunden",2600);return}
-   searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
+   searchId++;closeCV();$("moreW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
    setMsg(text,`${l.length} Nicht-Kreatur-Tokens`);gridGroups([{title:"Nicht-Kreatur-Tokens · neueste zuerst",items:l.map(applyPref)}],[]);toResults();return}
   // nur eine Stärke erkannt → Token-Finder mit dieser Stärke öffnen
   if(v.pt&&!parseVoice(clean).types.length&&parts.length===1){vbHide();openFd();fdPick(v.pt.join("/"));return}
@@ -1228,7 +1247,7 @@ async function voice(text){
  const miss=res.filter(x=>!x.list.length);
  if(miss.length===res.length){
   const tf=typoFixes(text),fz=tf.length?{alts:tf.map(q=>({label:q,q}))}:fuzzyFix(strip(voiceNums(text).rest));
-  if(fz.alts.length){vbHide();searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();setMsg(text,"nichts gefunden");$("res").innerHTML="";showDym(fz.alts,text);toResults();return}
+  if(fz.alts.length){vbHide();searchId++;closeCV();$("moreW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();setMsg(text,"nichts gefunden");$("res").innerHTML="";showDym(fz.alts,text);toResults();return}
   vbMsg(`„${text}“ – nichts gefunden`,3200);return}
  vbHide();
  // Vorschläge für Teile, die nicht verstanden wurden
@@ -1252,7 +1271,7 @@ async function voice(text){
   sel=[...new Set(seq.filter(x=>!x.mystery))];setSheets(pairUpM(seq));showPv();mark();return;
  }
  // sonst Auswahl anzeigen
- searchId++;closeCV();$("moreW").hidden=true;$("recW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
+ searchId++;closeCV();$("moreW").hidden=true;$("q").value=text;$("qX").hidden=false;placeMic();
  setMsg(text,(miss.length?`„${miss.map(x=>x.part).join("“, „")}“ nicht gefunden · `:"")+"bitte auswählen");
  gridGroups(res.filter(x=>x.list.length).map(x=>({title:x.title||`Für „${x.part}“`,items:x.list.map(applyPref)})),[]);
  showDym(fixes.length?fixes:dymAlts,text);
@@ -1281,21 +1300,23 @@ function countIn(oracle,tok){
 }
 // ---------- Dungeons & Undercity ----------
 // „Venture into the dungeon“ → die drei AFR-Dungeons, „The Initiative“ → Undercity
-const DUNGEONS=["Lost Mine of Phandelver","Dungeon of the Mad Mage","Tomb of Annihilation","Undercity"];
-const DGN={phandelver:0,"lost mine":0,"mad mage":1,"tomb of annihilation":2,annihilation:2,undercity:3,unterstadt:3};
+const DUNGEONS=["Lost Mine of Phandelver","Dungeon of the Mad Mage","Tomb of Annihilation","Undercity","The Initiative"];
+const DGN={phandelver:0,"lost mine":0,"mad mage":1,"tomb of annihilation":2,annihilation:2,undercity:3,unterstadt:3,initiative:4};
 const DGW=/(^|\s)(dungeons?|verlies\w*|kerker\w*|gewölbe\w*|undercity|unterstadt|initiative|venture|tomb|phandelver|mad mage)(?=\s|$)/i;
 let dgP=null;
 function dungeons(){
  if(dgP)return dgP;
  dgP=(async()=>{
-  if(offline)return DUNGEONS.map(n=>({...fakeItem(n,0),dungeon:true}));
+  if(offline)return DUNGEONS.map(n=>({...fakeItem(n,0,[],""),dungeon:true}));
   const d=(await sf(`${API}/cards/search?q=${encodeURIComponent("t:dungeon -t:planeswalker -t:creature")}&unique=prints&include_extras=true&order=released&dir=desc`,null,true)).data||[];
   const by={},isD=t=>/^Dungeon\b/.test(t||"");
   d.forEach(c=>{
    let it=null;
    if(isD(c.type_line))it=toItem(c);
    else{const f=(c.card_faces||[]).find(f=>isD(f.type_line)),u=f&&(f.image_uris||c.image_uris);
-    if(f&&u)it={name:f.name,pt:"",colors:[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,ot:(f.oracle_text||"").length}}
+    if(f&&u)it={name:f.name,pt:"",colors:[],oid:c.oracle_id,thumb:u.normal,src:u.png||u.large,ot:(f.oracle_text||"").length};
+    // die andere Seite (z. B. „The Initiative“) ebenfalls als druckbare Karte
+    if(f)(c.card_faces||[]).filter(g=>g!==f&&g.image_uris).forEach(g=>{if(!by[g.name])by[g.name]={name:g.name,pt:"",colors:[],oid:c.oracle_id+":"+g.name,thumb:g.image_uris.normal,src:g.image_uris.png||g.image_uris.large,ot:(g.oracle_text||"").length,dungeon:true}})}
    if(it&&!by[it.name])by[it.name]={...it,dungeon:true};
   });
   const out=DUNGEONS.map(n=>by[n]).filter(Boolean);Object.values(by).forEach(x=>{if(!out.includes(x))out.push(x)});
@@ -1303,13 +1324,13 @@ function dungeons(){
  })().catch(()=>{dgP=null;return []});
  return dgP;
 }
-function dungeonsFor(oracle){const o=(oracle||"").toLowerCase(),n=new Set();if(/venture into the dungeon|complete[ds]? a dungeon/.test(o))[0,1,2].forEach(i=>n.add(i));if(/venture into undercity|\binitiative\b/.test(o))n.add(3);return [...n]}
+function dungeonsFor(oracle){const o=(oracle||"").toLowerCase(),n=new Set();if(/venture into the dungeon|complete[ds]? a dungeon/.test(o))[0,1,2].forEach(i=>n.add(i));if(/venture into undercity|\binitiative\b/.test(o)){n.add(4);n.add(3)}return [...n]}
 async function dungeonItems(idx){if(!idx.length)return [];const all=await dungeons();return idx.map(i=>all.find(d=>d.name===DUNGEONS[i])).filter(Boolean)}
 // Suchtext → passende Dungeons (Name, „Undercity/Initiative“ oder allgemein „Dungeon/Verlies“)
 async function dungeonMatch(text){
  const t=" "+text.toLowerCase()+" ";if(!DGW.test(t))return null;
  const idx=[...new Set(Object.entries(DGN).filter(([k])=>t.includes(k)).map(([,v])=>v))];
- if(/initiative/.test(t)&&!idx.includes(3))idx.push(3);
+ if((idx.includes(3)||idx.includes(4))){if(!idx.includes(4))idx.unshift(4);if(!idx.includes(3))idx.push(3)}
  const all=await dungeons();
  return idx.length?idx.map(i=>all.find(d=>d.name===DUNGEONS[i])).filter(Boolean):all;
 }
@@ -1536,8 +1557,18 @@ async function shareDeck(d,btn){
  history.replaceState(null,"",location.pathname+location.search)}}
 try{navigator.storage?.persist?.()}catch(e){}
 let todayOpen=false;try{todayOpen=localStorage.getItem("tf-today2")==="1"}catch(e){}
-function setToday(o){todayOpen=o;$("today").hidden=!o;$("tFold").setAttribute("aria-expanded",String(o));try{localStorage.setItem("tf-today2",o?"1":"0")}catch(e){}}
-$("tFold").onclick=()=>setToday(!todayOpen);$("today").hidden=!todayOpen;$("tFold").setAttribute("aria-expanded",String(todayOpen));
+function setToday(o){todayOpen=true}
+let tab=0,decksDirty=true;
+function setTab(t,scroll){
+ tab=t;document.querySelector(".wrap").dataset.tab=t;
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.t===t)));
+ if(t===2&&decksDirty){decksDirty=false;renderToday()}
+ if(scroll){const tb=$("tabs"),top=parseFloat(getComputedStyle(tb).top)||0,y=tb.parentElement.offsetTop;const r=tb.getBoundingClientRect();if(r.top<=top+1)scrollTo({top:Math.max(0,tb.offsetTop-top),behavior:"auto"})}
+ placeMic();
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(+b.dataset.t,true));
+$("tMg").onclick=()=>$("openDk").click();
+setTab(0);
 function parseList(txt){
  return [...new Set(txt.split(/\r?\n/).map(l=>l.trim())
   .filter(l=>l&&!l.startsWith("//")&&!/^(commander|deck|sideboard|maybeboard|companion)\s*:?$/i.test(l))
@@ -1545,8 +1576,9 @@ function parseList(txt){
   .filter(Boolean))];
 }
 async function renderToday(){
- const box=$("today"),act=decks.filter(d=>d.today);box.innerHTML="";
- if(!act.length){box.innerHTML='<p class="empty">Noch kein Deck für heute. Oben auf „Decks“ tippen.</p>';$("tCount").textContent="";return}
+ const box=$("today"),act=[...decks].sort((a,b)=>(b.today?1:0)-(a.today?1:0));box.innerHTML="";
+ if(tab!==2){decksDirty=true;return}
+ if(!act.length){box.innerHTML='<p class="empty">Noch keine Decks. Auf „Verwalten“ tippen, um eins anzulegen oder zu importieren.</p>';$("tCount").textContent="";return}
  $("tCount").textContent=act.length===1?"1 Deck":act.length+" Decks";
  for(const d of act){
   const h=document.createElement("p");h.className="deck";h.textContent=d.name+" · lädt …";box.append(h);
@@ -1593,8 +1625,8 @@ function withPrefs(items){
 // Zuletzt benutzt: die zuletzt gedruckten Tokens (max. 12), löschbar
 function renderRecent(){
  const W=$("recW"),G=$("rec");G.innerHTML="";
- W.hidden=!recent.length;recent.forEach(r=>G.append(tile(applyPref({...r}))));
- $("recN").textContent=recent.length+" Token"+(recent.length>1?"s":"");$("recX").textContent="Leeren";delete $("recX").dataset.c;mark();
+ W.hidden=false;$("recE").hidden=!!recent.length;$("recX").hidden=!recent.length;recent.forEach(r=>G.append(tile(applyPref({...r}))));
+ $("recN").textContent=recent.length?recent.length+" Token"+(recent.length>1?"s":""):"";$("recX").textContent="Leeren";delete $("recX").dataset.c;mark();
 }
 $("recX").onclick=()=>{const b=$("recX");
  if(!b.dataset.c){b.dataset.c=1;b.textContent="Wirklich leeren?";clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.c;b.textContent="Leeren"},3500);return}
@@ -1644,6 +1676,7 @@ function gridGroups(groups,items){
 }
 let searchId=0;
 function setMsg(title,info){
+ if(tab!==0)setTab(0);
  const m=$("msg");m.innerHTML="<strong></strong><span></span>";m.firstChild.textContent=title;m.lastChild.textContent=info;
  const b=document.createElement("button");b.className="rs";b.type="button";b.textContent="Zurücksetzen";b.onclick=resetSearch;m.append(b);
 }
@@ -1657,7 +1690,7 @@ async function search(t){
 }
 async function searchOld(t){
  t=t.trim();if(!t){resetSearch();return}
- const p=parseVoice(t),id=++searchId;closeCV();$("dym").hidden=true;$("moreW").hidden=true;$("recW").hidden=true;$("qX").hidden=false;hideSug();placeMic();
+ const p=parseVoice(t),id=++searchId;closeCV();$("dym").hidden=true;$("moreW").hidden=true;$("qX").hidden=false;hideSug();placeMic();
  setMsg(t,"sucht …");toResults();
  try{
   if(offline)throw 0;
@@ -1805,7 +1838,7 @@ async function suggest(v){
 // Kartenansicht: Karte groß oben, ihre Tokens darunter, danach die normale Startseite
 let cvOn=false;
 function openCV(o){
- cvOn=true;$("cardV").hidden=false;$("tLbl").hidden=true;$("today").hidden=true;
+ cvOn=true;$("cardV").hidden=false;
  const im=$("cvI");if(o.img){im.src=o.img;im.alt=o.name;im.hidden=false}else if(o.img===""){im.src=offline?fakeItem(o.name,0).thumb:"";im.hidden=!offline}
  $("cvN").textContent=o.name;
  const T=$("cvT");T.innerHTML="";
@@ -1814,7 +1847,7 @@ function openCV(o){
  mark();
  if($("moreW").hidden||!/^Beliebt/.test($("msg").textContent))start();
 }
-function closeCV(){if(!cvOn)return;cvOn=false;$("cardV").hidden=true;$("cvT").innerHTML="";$("tLbl").hidden=false;$("today").hidden=!todayOpen}
+function closeCV(){if(!cvOn)return;cvOn=false;$("cardV").hidden=true;$("cvT").innerHTML=""}
 function toCard(){const y=$("cardV").getBoundingClientRect().top+scrollY-(document.body.classList.contains("mythic")?70:16);scrollTo({top:Math.max(0,y),behavior:"smooth"})}
 async function showCardTokens(name){
  const id=++searchId;$("qX").hidden=false;hideSug();placeMic();
@@ -1839,7 +1872,7 @@ const I={
 };
 let artSlot=null;
 function choose(k,o){replacing=k;sel=o?[o]:[];folded=false;$("pv").hidden=true;$("arts").hidden=true;scrollTo(0,0);micMode="";mark();$("dtxt").textContent=`Neuen Token für Platz ${k+1} antippen oder sagen.`}
-function openPv(){setSheets([[sel[0]||null,sel[1]||sel[0]||null]]);showPv()}
+function openPv(){if(!sel.length){if(hasSheets())showPv();return}setSheets([[sel[0]||null,sel[1]||sel[0]||null]]);sel=[];showPv()}
 function showPv(){$("printed").textContent="";$("arts").hidden=true;artSlot=null;$("pv").hidden=false;scrollTo(0,0);$("pv").scrollTop=0;drawPv();placeMic()}
 // Verdeckte Überraschungs-Karte (eigene Gestaltung)
 const MYST="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d87a"/><stop offset=".5" stop-color="#a8781f"/><stop offset="1" stop-color="#f0cf6a"/></linearGradient><radialGradient id="b" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#3a2a12"/><stop offset="1" stop-color="#0e0b07"/></radialGradient></defs><rect width="630" height="880" rx="30" fill="#0b0a08"/><rect x="22" y="22" width="586" height="836" rx="20" fill="url(#b)" stroke="url(#g)" stroke-width="6"/><rect x="44" y="44" width="542" height="792" rx="12" fill="none" stroke="url(#g)" stroke-opacity=".45" stroke-width="2"/><text x="315" y="520" text-anchor="middle" font-family="Georgia,serif" font-size="330" fill="url(#g)">?</text><text x="315" y="680" text-anchor="middle" font-family="Georgia,serif" font-size="40" letter-spacing="6" fill="#e9c86a">ÜBERRASCHUNG</text></svg>');
@@ -1881,7 +1914,12 @@ function drawPv(){
  const go=i=>{cur=i;slots=sheets[cur];artSlot=null;$("arts").hidden=true;drawPv()};
  const hd=document.createElement("div");hd.className="pgh";
  const ti=document.createElement("strong");ti.textContent=sheets.length>1?`Postkarte ${cur+1} von ${sheets.length}`:"1 Postkarte";hd.append(ti);
- if(sheets.length>1){const rm=document.createElement("button");rm.type="button";rm.className="pgx";rm.textContent="Diese entfernen";rm.onclick=()=>{sheets.splice(cur,1);go(Math.max(0,cur-1))};hd.append(rm)}
+ if(sheets.length>1){const bx=document.createElement("span");bx.className="pgb";
+  const rm=document.createElement("button");rm.type="button";rm.className="pgx";rm.textContent="Diese entfernen";rm.onclick=()=>{sheets.splice(cur,1);go(Math.max(0,cur-1))};
+  const ca=document.createElement("button");ca.type="button";ca.className="pgx all";ca.textContent="Alle löschen";
+  ca.onclick=()=>{if(!ca.dataset.c){ca.dataset.c=1;ca.textContent="Wirklich alle?";setTimeout(()=>{if(ca.isConnected){delete ca.dataset.c;ca.textContent="Alle löschen"}},3000);return}
+   sheets=[[null,null]];cur=0;slots=sheets[0];sel=[];replacing=null;$("pv").hidden=true;mark()};
+  bx.append(rm,ca);hd.append(bx)}
  const st=document.createElement("div");st.className="pgs";st.setAttribute("role","tablist");
  sheets.forEach((sh,i)=>{const b=document.createElement("button");b.type="button";b.className="pgc"+(i===cur?" on":"");b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===cur));b.setAttribute("aria-label",`Postkarte ${i+1}`);
   const im=document.createElement("span");im.className="pgi";sh.forEach(x=>{if(x){const g=document.createElement("img");g.src=hid(x)?MYST:(x.thumb||x.src);g.alt="";im.append(g)}else im.append(document.createElement("i"))});
@@ -1912,7 +1950,7 @@ $("ap").addEventListener("click",e=>{if(!e.target.closest(".tok"))closeAp()});
  $("ap").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>4)closeAp()},{passive:true});
  addEventListener("keydown",e=>{if(e.key==="Escape")closeAp()});
 }
-$("back").onclick=()=>{$("pv").hidden=true;replacing=null;const keep=new Set(sheets.flat().filter(Boolean).map(x=>x.oid+"|"+x.src));sel=sel.filter(x=>keep.has(x.oid+"|"+x.src));if(false){folded=true;foldAt=Date.now()}mark()};
+$("back").onclick=()=>{$("pv").hidden=true;replacing=null;sel=[];mark()};
 $("go").onclick=openPv;
 let warnOk=0;
 // ---------- Schmiede-Animation beim Drucken ----------
@@ -2706,7 +2744,7 @@ function multiMode(on){
 $("camMulti").onclick=()=>multiMode(!$("cam").classList.contains("multi"));
 $("camMR").onclick=()=>{$("camM").hidden=true;if(camStream)multiMode(true);else $("camFile").click()};
 $("camShot").onclick=()=>{const v=$("camV");if(!v.videoWidth)return;navigator.vibrate?.(20);multiScan(prepCanvas(v,v.videoWidth,v.videoHeight))};
-$("camUp").onclick=()=>$("camFile").click();
+$("tfUp").onchange=e=>{$("camPop").hidden=true;$("camFile").onchange(e)};
 $("camFile").onchange=e=>{
  const f=e.target.files?.[0];e.target.value="";if(!f)return;
  if($("cam").hidden){$("cam").hidden=false;$("camShot").hidden=true;$("camM").hidden=true;placeMic()}
@@ -2726,10 +2764,16 @@ function closeCam(){
  const cancel=()=>{clearTimeout(t);b.classList.remove("lp")};
  b.addEventListener("touchstart",e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
  b.addEventListener("touchmove",e=>{const p=e.touches[0];if(Math.hypot(p.clientX-x0,p.clientY-y0)>10){cancel();lp=false}},{passive:true});
- b.addEventListener("touchend",e=>{cancel();if(lp){e.preventDefault();lp=false;skip=true;setTimeout(()=>skip=false,600);$("camFile").click()}});
+ const pop=()=>{const P=$("camPop"),r=b.getBoundingClientRect();P.hidden=false;const w=P.offsetWidth,h=P.offsetHeight;
+  P.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+"px";P.style.top=(r.top>h+20?r.top-h-10:r.bottom+10)+"px";
+  P.animate([{opacity:0,transform:"scale(.92)"},{opacity:1,transform:"none"}],{duration:160,easing:"ease-out"})};
+ b.addEventListener("touchend",e=>{cancel();if(lp){e.preventDefault();lp=false;skip=true;setTimeout(()=>skip=false,600);pop()}});
  b.addEventListener("touchcancel",()=>{cancel();lp=false});
  b.addEventListener("mousedown",e=>start(e.clientX,e.clientY));
- b.addEventListener("mouseup",()=>{cancel();if(lp){lp=false;skip=true;setTimeout(()=>skip=false,600);$("camFile").click()}});
+ b.addEventListener("mouseup",()=>{cancel();if(lp){lp=false;skip=true;setTimeout(()=>skip=false,600);pop()}});
+ $("camPopC").onclick=()=>{$("camPop").hidden=true;openCam()};
+ document.addEventListener("pointerdown",e=>{const P=$("camPop");if(!P.hidden&&!P.contains(e.target)&&e.target!==b)setTimeout(()=>P.hidden=true,0)},true);
+ addEventListener("scroll",()=>{$("camPop").hidden=true},{passive:true});
  b.addEventListener("contextmenu",e=>e.preventDefault());
  b.onclick=e=>{if(skip){skip=false;return}openCam()};}$("camX").onclick=closeCam;
 
